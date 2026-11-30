@@ -121,6 +121,22 @@ def main() -> int:
                    "start_prices": {}}
     start_date = datetime.fromisoformat(sleeves["start_date"]).date()
 
+    from langchain_core.callbacks import get_usage_metadata_callback
+    from tradingagents.portfolio import PortfolioContext
+
+    # The agents see the whole $1,000 account (all cash, all positions), so a $200 slice is not
+    # dismissed as "too small to act on". Sizing still happens per slice in plan_order().
+    positions, sleeve_cash = {}, {}
+    for t in tickers:
+        if not dry_run:
+            broker.cancel_open_orders(t)
+        positions[t] = broker.position(t)
+        sleeve_cash[t] = max(sleeves["alloc"][t] - broker.net_filled_cash(t, start_date), 0.0)
+    book = PortfolioContext.model_validate({
+        "cash": round(sum(sleeve_cash.values()), 2), "currency": "USD",
+        "positions": [{"ticker": t, "quantity": round(p.qty, 6), "average_price": p.avg_price}
+                      for t, p in positions.items() if p.qty > 1e-9]})
+
     graph = build_graph(cfg)
     lim = cfg["limits"]
     rows, run_usd = [], 0.0
@@ -130,21 +146,12 @@ def main() -> int:
         try:
             price = last_close(t)
             sleeves["start_prices"].setdefault(t, price)
-            pos = broker.position(t)
-            if not dry_run:
-                broker.cancel_open_orders(t)
-            sleeve_cash = sleeves["alloc"][t] - broker.net_filled_cash(t, start_date)
-            from langchain_core.callbacks import get_usage_metadata_callback
-            from tradingagents.portfolio import PortfolioContext
-
-            book = {"cash": round(max(sleeve_cash, 0.0), 2), "currency": "USD",
-                    "positions": ([{"ticker": t, "quantity": round(pos.qty, 6), "average_price": pos.avg_price}]
-                                  if pos.qty > 1e-9 else [])}
+            pos = positions[t]
             with get_usage_metadata_callback() as cb:
-                state, rating = graph.propagate(t, today.isoformat(), portfolio=PortfolioContext.model_validate(book))
+                state, rating = graph.propagate(t, today.isoformat(), portfolio=book)
             usd = cost_usd(cb.usage_metadata)
             run_usd += usd
-            plan = plan_order(str(rating), pos.qty, price, max(sleeve_cash, 0.0),
+            plan = plan_order(str(rating), pos.qty, price, sleeve_cash[t],
                               max_order_usd=float(lim["max_order_usd"]), min_trade_usd=float(lim["min_trade_usd"]),
                               fractionable=broker.fractionable(t))
             order_id = broker.submit(t, plan) if (not dry_run and plan["action"] != "none") else ""
