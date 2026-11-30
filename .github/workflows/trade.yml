@@ -1,0 +1,59 @@
+name: TradingAgents demo
+
+on:
+  schedule:
+    - cron: "30 21 * * 1-5"   # 21:30 UTC Mon–Fri = after the US close (01:30 Tbilisi)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (analyse only, no orders)"
+        type: boolean
+        default: true
+      force:
+        description: "Ignore run-day, market-closed and budget checks"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # to save reports and the agents' memory back to the repo
+
+concurrency:
+  group: tradingagents
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Tests
+        run: python -m pytest -q tests
+
+      - name: Run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          # empty on scheduled runs, so config.yaml decides
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.dry_run) || '' }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && format('{0}', inputs.force) || '' }}
+        run: python -m bot.run
+
+      - name: Save reports and memory
+        if: always()
+        run: |
+          git config user.name "tradingagents-bot"
+          git config user.email "tradingagents-bot@users.noreply.github.com"
+          git add state
+          git diff --cached --quiet || git commit -m "Run $(date -u +%F)"
+          git push
