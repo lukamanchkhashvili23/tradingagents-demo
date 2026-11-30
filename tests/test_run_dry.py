@@ -17,6 +17,7 @@ def test_dry_run_writes_report(tmp_path, monkeypatch):
     monkeypatch.setattr(run, "build_graph", lambda cfg: FakeGraph())
     monkeypatch.setattr(run, "last_close", lambda t: 100.0)
     monkeypatch.delenv("ALPACA_API_KEY", raising=False)
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)  # keep test output out of the run summary
     monkeypatch.setenv("DRY_RUN", "true")
     monkeypatch.setenv("FORCE", "true")
     assert run.main() == 0
