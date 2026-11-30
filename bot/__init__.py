@@ -1,0 +1,1 @@
+"""Vault TradingAgents demo bot."""
