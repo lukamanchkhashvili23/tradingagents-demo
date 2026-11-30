@@ -1,7 +1,7 @@
 # Vault TradingAgents demo – change settings here, no code changes needed.
 
 enabled: true        # kill switch: false = nothing runs
-dry_run: true        # true = analyse and report only, NO orders. Set to false after the first check.
+dry_run: false       # true = analyse and report only, NO orders. (Switched on 30-Nov-2026 after a clean check run.)
 
 start_capital: 1000  # USD, split equally across the stocks below ($200 each for 5)
 
@@ -15,7 +15,7 @@ tickers: [NVDA, NBIS, JPM, XOM, KO]
 #   weekly       Fri
 #   auto         the most frequent of the above that fits monthly_budget_usd
 cadence: auto
-monthly_budget_usd: 50   # estimated Claude spend cap per calendar month (keep ≤ the Console workspace limit)
+monthly_budget_usd: 100  # estimated Claude spend cap per calendar month (keep ≤ the Console workspace limit)
 
 llm:
   provider: anthropic
