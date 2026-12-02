@@ -75,7 +75,7 @@ def test_report_gives_call_share_after_order_and_first_sentence():
                                                                                   "buy $150.00")
     assert nvda["summary"] == ("Initiate a scaled-in long position near $152.55 (RSI 39.32 recovering) "
                                "vs. the 50-SMA.")
-    assert nvda["detail"].endswith("Deploy 30-40% now…")  # cut off by the bot, shown as such
+    assert nvda["detail"] == "Deploy 30-40% now…"  # the rest after the first sentence; cut off by the bot
     assert ko["share_after"] == 0.0 and ko["order"] == "none"
     assert ko["detail"] == ""  # one sentence only: nothing more to expand
 
