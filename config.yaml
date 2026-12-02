@@ -1,21 +1,21 @@
 # Vault TradingAgents demo – change settings here, no code changes needed.
 
 enabled: true        # kill switch: false = nothing runs
-dry_run: false       # true = analyse and report only, NO orders. (Switched on 30-Nov-2026 after a clean check run.)
+dry_run: false       # true = analyse and report only, NO orders.
 
-start_capital: 1000  # USD, split equally across the stocks below ($200 each for 5)
+start_capital: 10000  # USD, split equally across the stocks below (~$769 each for 13)
 
-# Test basket: two AI names from the Nov-2026 test plus three non-AI sectors.
-# Chosen for variety, not as investment picks. Edit freely (US-listed tickers).
-tickers: [NVDA, NBIS, JPM, XOM, KO]
+# Basket set by Vault on 3-Dec-2026 (the earlier $1,000 test is archived in state/archive_1k/).
+# Keep the list on ONE line – the dashboard reads it that way. US-listed tickers only.
+tickers: [AMZN, UBER, VST, AVGO, NBIS, APLD, HUT, MSTR, IREN, WULF, CRCL, ONDS, KEEL]
 
 # How often each stock gets a call:
-#   daily        Mon–Fri
+#   daily        Mon–Fri (5 calls per stock per week)
 #   every_2_days Mon, Wed, Fri
 #   weekly       Fri
 #   auto         the most frequent of the above that fits monthly_budget_usd
-cadence: auto
-monthly_budget_usd: 100  # estimated Claude spend cap per calendar month (keep ≤ the Console workspace limit)
+cadence: daily
+monthly_budget_usd: 300  # estimated Claude spend cap per calendar month (keep ≤ the Console workspace limit)
 
 llm:
   provider: anthropic
@@ -23,5 +23,5 @@ llm:
   deep_model: claude-sonnet-5     # research manager and final call
 
 limits:
-  max_order_usd: 250   # largest single buy
-  min_trade_usd: 5     # ignore smaller changes
+  max_order_usd: 800   # largest single buy (one full slice)
+  min_trade_usd: 10    # ignore smaller changes
