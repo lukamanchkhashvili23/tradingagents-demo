@@ -1,0 +1,77 @@
+name: Board dashboard
+
+# Builds the read-only board dashboard and publishes it on GitHub Pages:
+#   https://lukamanchkhashvili23.github.io/vault-tradingagents-demo/
+# It only reads the Alpaca paper account and the state/ files. It never trades and never commits to the repo,
+# so it cannot clash with the trading bot's nightly push.
+# Pause: Actions -> Board dashboard -> "..." -> Disable workflow (the page stays up with its last numbers).
+
+on:
+  workflow_run:
+    workflows: ["TradingAgents demo"]   # after every trading run, with its new report
+    types: [completed]
+  schedule:
+    - cron: "15 13-21 * * 1-5"          # hourly Mon-Fri, covering US market hours in winter and summer time
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/dashboard.yml"
+
+permissions:
+  contents: read
+  pages: write      # publish to GitHub Pages
+  id-token: write   # required by actions/deploy-pages
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tests (fake data only)
+        run: |
+          pip install --quiet pytest
+          python -m pytest -q dashboard/tests
+
+      - name: Build page
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python -m dashboard.build --out site
+
+      - name: Check the page holds no keys
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: |
+          for v in "$ALPACA_API_KEY" "$ALPACA_SECRET_KEY"; do
+            if [ -n "$v" ] && grep -rqF -- "$v" site; then
+              echo "A key was found in site/ - not publishing."; exit 1
+            fi
+          done
+          echo "No keys in site/: $(ls site | tr '\n' ' ')"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

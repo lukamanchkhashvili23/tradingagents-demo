@@ -1,0 +1,4 @@
+# dashboard build output (the workflow builds and deploys it; never committed)
+site/
+__pycache__/
+.pytest_cache/

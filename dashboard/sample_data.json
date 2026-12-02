@@ -1,0 +1,64 @@
+{
+ "_note": "FAKE Alpaca responses for the local preview and tests (python -m dashboard.build --fake dashboard/sample_data.json). Not real account data.",
+ "account": {
+  "account_number": "PA0000FAKE",
+  "status": "ACTIVE",
+  "currency": "USD",
+  "cash": "850.01",
+  "equity": "996.77",
+  "last_equity": "998.29",
+  "portfolio_value": "996.77"
+ },
+ "positions": [
+  {
+   "symbol": "NVDA",
+   "side": "long",
+   "qty": "0.9499",
+   "avg_entry_price": "157.9",
+   "current_price": "154.5",
+   "market_value": "146.76",
+   "cost_basis": "149.99",
+   "unrealized_pl": "-3.23",
+   "unrealized_plpc": "-0.021535"
+  }
+ ],
+ "activities": [
+  {
+   "id": "20261201093001482::fake-1",
+   "activity_type": "FILL",
+   "transaction_time": "2026-12-01T14:30:01.482913Z",
+   "type": "fill",
+   "price": "157.9",
+   "qty": "0.9499",
+   "side": "buy",
+   "symbol": "NVDA",
+   "leaves_qty": "0",
+   "order_id": "fake-order-1",
+   "cum_qty": "0.9499",
+   "order_status": "filled"
+  }
+ ],
+ "portfolio_history": {
+  "timeframe": "1D",
+  "base_value": 1000,
+  "timestamp": [1795755600, 1796014800, 1796101200, 1796187600],
+  "equity": [0, 1000.0, 998.29, 996.77],
+  "profit_loss": [0, 0, -1.71, -1.52],
+  "profit_loss_pct": [0, 0, -0.00171, -0.001523]
+ },
+ "clock": {
+  "timestamp": "2026-12-02T11:05:00.123456789-05:00",
+  "is_open": true,
+  "next_open": "2026-12-03T09:30:00-05:00",
+  "next_close": "2026-12-02T16:00:00-05:00"
+ },
+ "latest_trades": {
+  "trades": {
+   "NVDA": {"t": "2026-12-02T16:04:58.123456789Z", "p": 154.5, "s": 100, "x": "V"},
+   "NBIS": {"t": "2026-12-02T16:04:41.002Z", "p": 104.1, "s": 20, "x": "V"},
+   "JPM": {"t": "2026-12-02T16:04:55.5Z", "p": 325.4, "s": 10, "x": "V"},
+   "XOM": {"t": "2026-12-02T16:04:50Z", "p": 162.8, "s": 50, "x": "V"},
+   "KO": {"t": "2026-12-02T16:04:57.75Z", "p": 94.2, "s": 30, "x": "V"}
+  }
+ }
+}

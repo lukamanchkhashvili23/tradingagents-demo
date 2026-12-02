@@ -76,6 +76,29 @@ the next month. Alpaca paper trading is free; GitHub's free plan includes 2,000 
 - `state/ledger.csv` – every decision and order
 - Alpaca dashboard (paper) for positions; Claude Console → Usage for real spend
 
+## Board dashboard
+
+**Link:** https://lukamanchkhashvili23.github.io/vault-tradingagents-demo/ – a read-only page, no login. Anyone with
+the link sees the account value, buy & hold, the chart, positions, recent fills, the latest AI calls and the Claude
+spend.
+
+- **Updates** after every trading run (about 22:00–22:30 UTC on weekdays) and hourly on weekdays from 13:15 to
+  21:15 UTC, which covers US market hours. GitHub can start scheduled runs a few minutes late.
+- **How it works:** `.github/workflows/dashboard.yml` runs `dashboard/build.py`, which reads the Alpaca paper account
+  (GET requests only, plus Alpaca's latest prices for a live buy & hold figure) and the `state/` files, then publishes
+  `index.html` and `data.json` to GitHub Pages. It never places orders and never commits to the repo. The Alpaca keys
+  stay in GitHub secrets; the page holds only the finished numbers, and the workflow checks that before publishing.
+- **Pause:** Actions → **Board dashboard** → "…" → **Disable workflow**. The page stays up with its last numbers.
+  Turn it back on the same way (**Enable workflow**). To take the page offline: Settings → Pages → **Unpublish site**.
+- **Update now:** Actions → **Board dashboard** → **Run workflow**.
+- **Local preview with fake data** (no keys, no network):
+  ```
+  pip install pytest tzdata
+  python -m pytest -q dashboard/tests
+  python -m dashboard.build --fake dashboard/sample_data.json
+  ```
+  then open `site/index.html` in a browser. `site/` is not committed.
+
 ## Stopping or changing it
 - Pause: `enabled: false` in `config.yaml` (or Actions → disable workflow)
 - Change stocks, budget, models, limits: `config.yaml`
