@@ -39,7 +39,7 @@ Orders are sent after the close and fill at the next market open. Single buys ar
    a new account with new keys.
 
 ### 3 · GitHub
-1. Create a free GitHub account if you don't have one, then a **private** repository, e.g. `vault-tradingagents-demo`.
+1. Create a free GitHub account if you don't have one, then a **private** repository, e.g. `tradingagents-demo`.
 2. **Add file → Upload files** and drag in everything from this folder, including the `.github` folder
    (on Windows, enable "Show hidden items" to see it). Commit.
 3. **Settings → Secrets and variables → Actions → New repository secret**, three times:
@@ -78,7 +78,7 @@ the next month. Alpaca paper trading is free; GitHub's free plan includes 2,000 
 
 ## Board dashboard
 
-**Link:** https://lukamanchkhashvili23.github.io/vault-tradingagents-demo/ – a read-only page, no login. Anyone with
+**Link:** https://lukamanchkhashvili23.github.io/tradingagents-demo/ – a read-only page, no login. Anyone with
 the link sees the account value, buy & hold, the chart, positions, recent fills, the latest AI calls and the Claude
 spend.
 
