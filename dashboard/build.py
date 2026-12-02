@@ -869,13 +869,13 @@ def render(data: dict) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#FFFFFF">
-<title>TradingAgents demo · Vault board dashboard</title>
+<title>TradingAgents demo · Board dashboard</title>
 <style>{CSS}</style>
 </head>
 <body>
 <header>
   <div class="bar">
-    <div><div class="kicker">Vault · Board dashboard</div><h1>TradingAgents demo account</h1>
+    <div><div class="kicker">Board dashboard</div><h1>TradingAgents demo account</h1>
       <div class="subt">A simulated ${cap:,.0f} Alpaca paper account traded by AI agents since
       {nice_day(data["start_date"])} · {n} stocks, an equal slice each</div></div>
     <div class="badges"><span class="pill">Paper money</span>{market}<span class="muted">Updated

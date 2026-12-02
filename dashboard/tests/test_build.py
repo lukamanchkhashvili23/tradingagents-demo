@@ -202,6 +202,7 @@ def test_sample_file_builds_the_whole_page(tmp_path, monkeypatch):
         assert "PA0000FAKE" not in text and "fake-order-1" not in text
     assert "$996.77" in page and "NVDA" in page and b.BANNER in page
     assert "<script src" not in page and "<link" not in page  # self-contained
+    assert "vault" not in page.lower()  # no company name on the public page
 
 
 def test_call_tracker_marks_each_weekday_and_pads_with_upcoming_days():
