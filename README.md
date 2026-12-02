@@ -1,6 +1,6 @@
 # Vault · TradingAgents demo account
 
-TradingAgents (v0.7.1) analyses a small basket of US stocks with Claude and trades a **$1,000 Alpaca paper account**
+TradingAgents (v0.7.1) analyses a small basket of US stocks with Claude and trades a **$10,000 Alpaca paper account**
 (simulated money). It runs by itself on GitHub after each US market close and saves a report every time.
 
 **Paper only.** The code connects to Alpaca's paper endpoint and refuses to run on any account that is not a paper
@@ -10,7 +10,7 @@ account. No real money can move.
 
 ## How it decides
 
-Each stock gets an equal slice of the $1,000 (5 stocks = $200 each). The AI team's final call sets how much of that
+Each stock gets an equal slice of the $10,000 (13 stocks = ~$769 each). The AI team's final call sets how much of that
 slice sits in the stock – the same rules as our November test:
 
 | Call | Share of the slice in the stock |
@@ -21,7 +21,7 @@ slice sits in the stock – the same rules as our November test:
 | Underweight | at most 25% |
 | Sell | 0% |
 
-Orders are sent after the close and fill at the next market open. Single buys are capped at $250 (`config.yaml`).
+Orders are sent after the close and fill at the next market open. Single buys are capped at $800 (`config.yaml`).
 
 ## One-time setup (about 1 hour, once the Claude credits are claimed)
 
@@ -31,10 +31,10 @@ Orders are sent after the close and fill at the next market open. Single buys ar
 2. At **platform.claude.com** → API keys → **Create key** (in the "TradingAgents demo" workspace if one was made).
 3. Copy the key straight into GitHub in step 3 – don't paste it anywhere else.
 
-### 2 · Alpaca paper account ($1,000)
+### 2 · Alpaca paper account ($10,000)
 1. Sign up at **alpaca.markets** (a paper-only account needs just an email; it works from Georgia).
 2. In the dashboard, switch to **Paper**, open the paper account menu and **reset / create** a paper account with
-   **$1,000** starting cash.
+   **$10,000** starting cash.
 3. Still in the paper view, **generate API keys** (Key ID + Secret). Generate them *after* the reset – a reset makes
    a new account with new keys.
 
@@ -57,18 +57,21 @@ Edit `config.yaml`, set `dry_run: false`, commit. From then on it runs automatic
 
 ## Cost and how often it runs
 
-About **$0.85 of Claude credits per stock per call** (Haiku 4.5 for the analysts, Sonnet 5 for the final call –
-estimated from our test; the bot measures the real figure and adjusts).
+About **$0.50 of Claude credits per stock per call** measured so far (Haiku 4.5 for the analysts, Sonnet 5 for the
+final call; up to ~$0.85 on busy days). The bot measures the real figure and adjusts.
 
-| Cadence | Calls / month (5 stocks) | Claude cost / month |
+| Cadence | Calls / month (13 stocks) | Claude cost / month |
 |---|---|---|
-| weekly (Fri) | ~22 | ~$18 |
-| every 2 days (Mon/Wed/Fri) | ~65 | ~$55 |
-| daily | ~105 | ~$90 |
+| weekly (Fri) | ~56 | ~$28–48 |
+| every 2 days (Mon/Wed/Fri) | ~169 | ~$85–145 |
+| daily (current setting) | ~273 | ~$137–232 |
 
-With `cadence: auto` it picks the most frequent option that fits `monthly_budget_usd` (default $50 → weekly at
-first). Raise the budget to ~$60 for Mon/Wed/Fri or ~$95 for daily. Once the month's budget is reached it pauses until
-the next month. Alpaca paper trading is free; GitHub's free plan includes 2,000 minutes a month, enough even for daily.
+Current setting: `cadence: daily` with `monthly_budget_usd: 300` (5 calls per stock per week). With `cadence: auto`
+it picks the most frequent option that fits the budget. Once the month's budget is reached it pauses until the next
+month. A run of 13 stocks takes about 1.5 hours. Alpaca paper trading is free, and Actions minutes are free for a
+public repo.
+
+The first test ($1,000, 5 stocks, 30 Nov – 1 Dec 2026) is kept in `state/archive_1k/`.
 
 ## Watching it
 - `state/reports/YYYY-MM-DD.md` – each run: calls, orders, the agents' one-paragraph reasoning, cost
