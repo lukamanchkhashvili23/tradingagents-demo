@@ -16,6 +16,7 @@ import argparse
 import csv
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -23,7 +24,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -222,7 +223,7 @@ def load_state(state_dir: Path, config_path: Path) -> dict:
     ledger = read_ledger(state_dir / "ledger.csv")
     return {"config": cfg, "sleeves": sleeves, "equity": read_equity(state_dir / "equity.csv"),
             "usage": read_json(state_dir / "usage.json", {}) or {},
-            "calls": latest_calls(state_dir / "reports", ledger)}
+            "calls": latest_calls(state_dir / "reports", ledger), "ledger": ledger}
 
 
 # ---------------------------------------------------------------- shaping
@@ -292,6 +293,26 @@ def shape_fills(activities: list | None, limit: int = 15) -> list[dict]:
     return rows
 
 
+def call_tracker(ledger: list[dict], tickers: list[str], start_date: str, today: str, slots: int = 22) -> dict:
+    """One slot per weekday: the latest `slots` days since the start, padded with upcoming weekdays.
+    Each stock gets its call on each day the bot ran (paper runs only; the ledger is already filtered)."""
+    calls: dict[str, dict[str, str]] = {t: {} for t in tickers}
+    for r in ledger:
+        calls.setdefault(r["ticker"], {})[r["date"]] = (r.get("rating") or "").strip()
+    days, d, end = [], date.fromisoformat(start_date), date.fromisoformat(today)
+    while d <= end:
+        if d.weekday() < 5:
+            days.append(d.isoformat())
+        d += timedelta(days=1)
+    days = days[-slots:]
+    while len(days) < slots:
+        d = date.fromisoformat(days[-1]) + timedelta(days=1) if days else end
+        while d.weekday() >= 5:
+            d += timedelta(days=1)
+        days.append(d.isoformat())
+    return {"days": days, "today": today, "rows": [{"ticker": t, "calls": calls.get(t, {})} for t in tickers]}
+
+
 def shape(raw: dict, state: dict, now: datetime) -> dict:
     """Everything the page shows, and nothing else (no account number, no order ids)."""
     cfg, sleeves, equity_csv = state["config"], state["sleeves"], state["equity"]
@@ -328,6 +349,10 @@ def shape(raw: dict, state: dict, now: datetime) -> dict:
 
     month = now.astimezone(NY).strftime("%Y-%m")
     used = state["usage"].get(month) or {}
+    stocks = list((sleeves.get("alloc") or {}).keys()) or cfg["tickers"]
+    positions = shape_positions(raw.get("positions"))
+    held = {p["symbol"]: p["market_value"] for p in positions}
+    alloc = sleeves.get("alloc") or {}
 
     def iso_utc(value):
         try:
@@ -341,7 +366,7 @@ def shape(raw: dict, state: dict, now: datetime) -> dict:
                    "next_close": iso_utc(clock.get("next_close"))},
         "start_capital": start_capital,
         "start_date": start_date,
-        "stocks": list((sleeves.get("alloc") or {}).keys()) or cfg["tickers"],
+        "stocks": stocks,
         "headline": {
             "equity": round(equity_now, 2),
             "change": round(equity_now - start_capital, 2),
@@ -351,9 +376,12 @@ def shape(raw: dict, state: dict, now: datetime) -> dict:
             "cash": round(cash, 2),
         },
         "chart": chart,
-        "positions": shape_positions(raw.get("positions")),
+        "positions": positions,
+        "slices": [{"ticker": t, "alloc": float(alloc.get(t) or 0), "value": round(held.get(t, 0.0), 2),
+                    "share": held.get(t, 0.0) / float(alloc[t]) if alloc.get(t) else 0.0} for t in stocks],
         "fills": shape_fills(raw.get("activities")),
         "calls": state["calls"],
+        "tracker": call_tracker(state.get("ledger") or [], stocks, start_date, ny_date(now)),
         "spend": {"month": month, "usd": round(float(used.get("usd") or 0), 2),
                   "decisions": int(used.get("decisions") or 0), "budget": cfg["monthly_budget_usd"]},
     }
@@ -373,17 +401,25 @@ def money(x: float | None, signed: bool = False) -> str:
 
 
 def money_html(x: float | None, signed: bool = False) -> str:
-    """Money for the headline figures, with the cents set smaller."""
+    """Money with the cents set smaller (the chart readout)."""
     text = money(x, signed)
     if "." not in text:
         return esc(text)
     whole, cents = text.rsplit(".", 1)
-    return f'{esc(whole)}<span class="cents">.{esc(cents)}</span>'
+    return f'{esc(whole)}<span class="c">.{esc(cents)}</span>'
 
 
 def pct(x: float, signed: bool = True) -> str:
     sign = (MINUS if x < 0 else "+") if signed and round(x * 100, 2) != 0 else (MINUS if x < 0 else "")
     return f"{sign}{abs(x) * 100:.2f}%"
+
+
+def points(x: float | None) -> str:
+    """A gap in percentage points, e.g. "−2.41 pts"."""
+    if x is None:
+        return "–"
+    sign = "" if round(x, 2) == 0 else ("+" if x > 0 else MINUS)
+    return f"{sign}{abs(x):.2f} pts"
 
 
 def qty(x: float) -> str:
@@ -408,429 +444,423 @@ def utc_time(iso: str | None, fmt: str = "%-d %b %Y, %H:%M UTC") -> str:
     return d.strftime(fmt.replace("%-d", str(d.day)))
 
 
+def call_kind(call: str | None) -> str:
+    c = (call or "").strip().lower()
+    return ("up" if c in ("buy", "overweight") else "down" if c in ("sell", "underweight") else
+            "err" if c == "error" else "flat")
+
+
+def badge(text: str, kind: str) -> str:
+    return f'<span class="bdg {kind}">{esc(text)}</span>'
+
+
+def delta_badge(x: float | None, text: str) -> str:
+    if x is None:
+        return ""
+    arrow = "▲ " if tone(x) == "up" else "▼ " if tone(x) == "down" else ""
+    return f'<span class="bdg {tone(x)}">{arrow}{esc(text)}</span>'
+
+
 CHEVRON = ('<svg class="chev" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M6 3.5 10.5 8 '
            '6 12.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" '
            'stroke-linejoin="round"/></svg>')
-INFO = ('<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" '
-        'stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v3.6" stroke="currentColor" stroke-width="1.5" '
-        'stroke-linecap="round"/><circle cx="8" cy="5" r=".9" fill="currentColor"/></svg>')
 
 
-def chart_html(points: list[dict], start_capital: float) -> str:
-    """A wide chart for desktops and a compact one for phones (a scaled-down SVG would have unreadable labels),
-    plus the numbers the hover tooltip shows."""
+def sparkline(values: list, cls: str, W: int = 120, H: int = 34) -> str:
+    vals = [v for v in values if v is not None]
+    if len(vals) < 2:
+        return '<div class="spark-gap"></div>'
+    lo, hi = min(vals), max(vals)
+    hi = hi if hi > lo else lo + 1
+    n = len(vals)
+    pts = [(2 + (W - 4) * i / (n - 1), 3 + (H - 6) * (1 - (v - lo) / (hi - lo))) for i, v in enumerate(vals)]
+    d = "M" + " L".join(f"{a:.1f},{b:.1f}" for a, b in pts)
+    return (f'<svg class="spark {cls}" viewBox="0 0 {W} {H}" preserveAspectRatio="none" aria-hidden="true">'
+            f'<path class="sa" d="{d} L{pts[-1][0]:.1f},{H} L{pts[0][0]:.1f},{H} Z"/><path class="sl" d="{d}"/></svg>')
+
+
+CHART_H, CHART_T, CHART_B = 220, 16, 16
+
+
+def perf_chart(points: list[dict], start_capital: float) -> tuple[str, list[dict]]:
+    """The account line against the start (gains shaded green, losses red) with buy & hold for comparison.
+    The SVG stretches to any width without distorting text: all labels and markers are HTML."""
     if not points:
-        return '<div class="card-body"><div class="empty">The chart starts after the first run.</div></div>'
-    tip_data = [{"d": "Now" if p.get("live") else nice_day(p["date"]), "a": p["account"], "b": p["buy_hold"]}
-                for p in points]
-    return ('<div class="chart-wrap">'
-            + chart_svg(points, start_capital, size=(720, 280, 54, 14, 16, 30), max_ticks=7, css="wide")
-            + chart_svg(points, start_capital, size=(360, 236, 44, 10, 14, 26), max_ticks=4, css="narrow")
-            + '<div class="tip" aria-hidden="true"></div></div>'
-            + '<script type="application/json" id="chart-data">'
-            + json.dumps(tip_data).replace("<", "\\u003c") + "</script>")
-
-
-def chart_svg(points: list[dict], start_capital: float, size=(720, 280, 54, 14, 16, 30), max_ticks: int = 7,
-              css: str = "wide") -> str:
-    W, H, L, R, T, B = size
+        return '<div class="empty">The chart starts after the first run.</div>', []
+    W = 720
     values = [v for p in points for v in (p["account"], p["buy_hold"]) if v is not None] + [start_capital]
     lo, hi = min(values), max(values)
     span = max(hi - lo, start_capital * 0.01)
-    raw_step = span / 4
-    mag = 10 ** len(str(int(raw_step))) / 10 if raw_step >= 1 else 0.1
-    step = next(m * mag for m in (1, 2, 5, 10) if m * mag >= raw_step)
-    y0, y1 = (lo // step) * step, -((-hi) // step) * step
-    if y1 - y0 < step * 2:
-        y0, y1 = y0 - step, y1 + step
+    lo, hi = lo - span * 0.15, hi + span * 0.15
     n = len(points)
 
-    def x(i):
-        return L + (W - L - R) * (i / (n - 1) if n > 1 else 0.5)
+    def xp(i):
+        return (i / (n - 1) if n > 1 else 0.5) * 100
 
     def y(v):
-        return T + (H - T - B) * (1 - (v - y0) / (y1 - y0))
+        return CHART_T + (CHART_H - CHART_T - CHART_B) * (1 - (v - lo) / (hi - lo))
 
-    def coords(key):
-        return [(x(i), y(p[key])) for i, p in enumerate(points) if p[key] is not None]
+    def path(key):
+        pts = [(xp(i) * W / 100, y(p[key])) for i, p in enumerate(points) if p[key] is not None]
+        return pts, ("M" + " L".join(f"{a:.1f},{b:.1f}" for a, b in pts)) if len(pts) > 1 else ""
 
-    def attr(key):
-        return ",".join("" if p[key] is None else f"{y(p[key]):.1f}" for p in points)
-
-    gid = f"fill-{css}"
-    out = [f'<svg class="chart {css}" viewBox="0 0 {W} {H}" role="img" '
-           'aria-label="Account value against buy and hold since the start" '
-           f'data-xs="{",".join(f"{x(i):.1f}" for i in range(n))}" data-ya="{attr("account")}" '
-           f'data-yb="{attr("buy_hold")}">',
-           f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A55D6" '
-           f'stop-opacity=".14"/><stop offset="1" stop-color="#4A55D6" stop-opacity="0"/></linearGradient></defs>']
-    v = y0
-    while v <= y1 + 1e-9:
-        out.append(f'<line x1="{L}" x2="{W - R}" y1="{y(v):.1f}" y2="{y(v):.1f}" class="grid"/>'
-                   f'<text x="{L - 10}" y="{y(v) + 3.5:.1f}" class="ylab">${v:,.0f}</text>')
-        v += step
     sy = y(start_capital)
-    out.append(f'<line x1="{L}" x2="{W - R}" y1="{sy:.1f}" y2="{sy:.1f}" class="startline"/>'
-               f'<text x="{W - R}" y="{sy - 7:.1f}" class="startlab">Start ${start_capital:,.0f}</text>')
-    every = max(1, -(-n // max_ticks))
-    for i, p in enumerate(points):
-        if i % every == 0 or i == n - 1:
-            label = "Now" if p.get("live") else nice_day(p["date"], year=False)
-            anchor = "end" if (i == n - 1 and n > 1) else ("start" if i == 0 and n > 1 else "middle")
-            out.append(f'<text x="{x(i):.1f}" y="{H - 8}" class="xlab" text-anchor="{anchor}">{esc(label)}</text>')
-    ai = coords("account")
-    if len(ai) > 1:
-        line = "M" + " L".join(f"{a:.1f},{b:.1f}" for a, b in ai)
-        out.append(f'<path class="area" d="{line} L{ai[-1][0]:.1f},{H - B} L{ai[0][0]:.1f},{H - B} Z" '
-                   f'fill="url(#{gid})"/>')
-    for key, cls in (("buy_hold", "bh"), ("account", "ai")):
-        pts = coords(key)
-        if len(pts) > 1:
-            out.append(f'<path class="line {cls}" pathLength="1" d="M'
-                       + " L".join(f"{a:.1f},{b:.1f}" for a, b in pts) + '"/>')
-        for a, b in (pts if n <= 12 else pts[-1:]):
-            out.append(f'<circle class="dot {cls}" cx="{a:.1f}" cy="{b:.1f}" r="3.25"/>')
-    out.append(f'<line class="cross" x1="-9" x2="-9" y1="{T}" y2="{H - B}"/>'
-               '<circle class="hdot ai" cx="-9" cy="-9" r="4.5"/><circle class="hdot bh" cx="-9" cy="-9" r="4.5"/>'
-               "</svg>")
+    ai_pts, ai_d = path("account")
+    _, bh_d = path("buy_hold")
+    out = [f'<svg viewBox="0 0 {W} {CHART_H}" preserveAspectRatio="none" aria-hidden="true"><defs>'
+           f'<clipPath id="above"><rect x="0" y="0" width="{W}" height="{sy:.1f}"/></clipPath>'
+           f'<clipPath id="below"><rect x="0" y="{sy:.1f}" width="{W}" height="{CHART_H - sy:.1f}"/></clipPath>'
+           '<linearGradient id="gain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10B981" '
+           'stop-opacity=".22"/><stop offset="1" stop-color="#10B981" stop-opacity=".03"/></linearGradient>'
+           '<linearGradient id="loss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F43F5E" '
+           'stop-opacity=".03"/><stop offset="1" stop-color="#F43F5E" stop-opacity=".22"/></linearGradient></defs>']
+    if ai_d:
+        area = f"{ai_d} L{ai_pts[-1][0]:.1f},{sy:.1f} L{ai_pts[0][0]:.1f},{sy:.1f} Z"
+        out.append(f'<path d="{area}" fill="url(#gain)" clip-path="url(#above)"/>'
+                   f'<path d="{area}" fill="url(#loss)" clip-path="url(#below)"/>')
+    out.append(f'<line class="base" x1="0" x2="{W}" y1="{sy:.1f}" y2="{sy:.1f}"/>')
+    if bh_d:
+        out.append(f'<path class="ln bh" d="{bh_d}"/>')
+    if ai_d:
+        out.append(f'<path class="ln ai" d="{ai_d}"/>')
+    out.append(f'<line class="cross" x1="-9" x2="-9" y1="0" y2="{CHART_H}"/></svg>')
+
+    tip = [{"l": "Now" if p.get("live") else nice_day(p["date"]), "x": round(xp(i), 3),
+            "a": p["account"], "b": p["buy_hold"],
+            "ya": None if p["account"] is None else round(y(p["account"]), 1),
+            "yb": None if p["buy_hold"] is None else round(y(p["buy_hold"]), 1)} for i, p in enumerate(points)]
+    last = tip[-1]
+    marks = "".join(f'<i class="mk {k}" style="left:{last["x"]}%;top:{last[y_]}px"></i>'
+                    for k, y_ in (("bh", "yb"), ("ai", "ya")) if last[y_] is not None)
+    shown = sorted({0, n - 1} | ({round((n - 1) * f) for f in (0.25, 0.5, 0.75)} if n >= 5 else set()))
+    ticks = "".join(
+        f'<span class="{"first" if i == 0 and n > 1 else "last" if i == n - 1 and n > 1 else ""}" '
+        f'style="left:{xp(i):.2f}%">{esc("Now" if points[i].get("live") else nice_day(points[i]["date"], False))}</span>'
+        for i in shown)
+    html_ = (f'<div class="chartbox" id="cb" tabindex="0" role="img" aria-label="Account value against buy and hold '
+             f'since the start. Drag, or use the arrow keys, to see each day.">{"".join(out)}{marks}'
+             f'<span class="baselab" style="top:{sy:.0f}px">${start_capital:,.0f} start</span></div>'
+             f'<div class="xaxis">{ticks}</div>')
+    return html_, tip
+
+
+def _allocation_html(data: dict) -> str:
+    h, slices = data["headline"], data["slices"]
+    stocks_value = max(h["equity"] - h["cash"], 0.0)
+    share = stocks_value / h["equity"] if h["equity"] else 0.0
+    circ = 2 * math.pi * 70
+    allocs = {s["alloc"] for s in slices}
+    each = f"${allocs.pop():,.0f} slice" if len(allocs) == 1 else "slice"
+    bars = "".join(
+        f'<div class="bli"><div class="blb"><span style="width:{min(max(s["share"], 0), 1) * 100:.1f}%"></span>'
+        f'<em>{esc(s["ticker"])}</em></div><b>{s["share"]:.0%}</b></div>' for s in slices)
+    return (f'<div class="donut"><svg viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="70" '
+            f'fill="none" stroke="#E0E3FA" stroke-width="16"/><circle cx="85" cy="85" r="70" fill="none" '
+            f'stroke="#4A55D6" stroke-width="16" stroke-dasharray="{share * circ:.1f} {circ:.1f}"/></svg>'
+            f'<div class="ctr"><b>{money(h["equity"])}</b><span>{share:.0%} stocks · {1 - share:.0%} cash</span>'
+            f'</div></div><div class="kl" style="margin-bottom:8px">Invested share of each {each}, live</div>'
+            f'<div class="bl">{bars}</div>')
+
+
+def _tracker_html(tr: dict) -> str:
+    rows, days, today = tr["rows"], tr["days"], tr["today"]
+    if not any(r["calls"] for r in rows):
+        return '<div class="empty">No AI calls yet. The first run report will appear here.</div>'
+    # phones show 12 days: the 12 up to today, or the first 12 while the run is younger than that
+    keep = min(12, len(days))
+    t_idx = max([i for i, d in enumerate(days) if d <= today] or [0])
+    hi = min(max(t_idx, keep - 1), len(days) - 1)
+    lo = hi - keep + 1
+    out = []
+    for r in rows:
+        blocks = []
+        for i, d in enumerate(days):
+            call = r["calls"].get(d)
+            if call:
+                cls, what = call_kind(call), call
+            elif d == today:
+                cls, what = "soon", "runs after today's US close"
+            elif d > today:
+                cls, what = "soon", "upcoming"
+            else:
+                cls, what = "none", "no run"
+            ph = "" if lo <= i <= hi else " ph"
+            blocks.append(f'<i class="{cls}{ph}" title="{nice_day(d)}: {esc(what)}"></i>')
+        latest = r["calls"][max(r["calls"])] if r["calls"] else ""
+        out.append(f'<div class="trk"><b>{esc(r["ticker"])}</b><div class="blocks">{"".join(blocks)}</div>'
+                   f'<div class="last">{badge(latest, call_kind(latest)) if latest else ""}</div></div>')
+    out.append(f'<div class="tl"><span><span class="wide-only">{nice_day(days[0], False)}</span>'
+               f'<span class="narrow-only">{nice_day(days[lo], False)}</span></span><span><span class="wide-only">'
+               f'{nice_day(days[-1], False)}</span><span class="narrow-only">{nice_day(days[hi], False)}</span></span>'
+               '</div>')
     return "".join(out)
 
 
-def _positions_html(rows: list[dict]) -> str:
-    if not rows:
-        return '<div class="card-body"><div class="empty">No open positions – the whole account is in cash.</div></div>'
-    body = "".join(
-        f'<tr><td class="sym">{esc(r["symbol"])}</td><td class="num">{qty(r["qty"])}</td>'
-        f'<td class="num">{money(r["avg_price"])}</td><td class="num">{money(r["market_value"])}</td>'
-        f'<td class="num"><span class="{tone(r["pl"])}">{money(r["pl"], signed=True)}</span>'
-        f'<span class="badge {tone(r["pl"])} plpct">{pct(r["pl_pct"])}</span></td></tr>' for r in rows)
-    tot_mv, tot_pl = sum(r["market_value"] for r in rows), sum(r["pl"] for r in rows)
-    return ('<div class="table-wrap"><table><thead><tr><th>Stock</th><th class="num">Quantity</th>'
-            '<th class="num">Avg price</th><th class="num">Market value</th><th class="num">Profit / loss</th>'
-            f'</tr></thead><tbody>{body}</tbody><tfoot><tr><td>Total</td><td></td><td></td>'
-            f'<td class="num">{money(tot_mv)}</td><td class="num"><span class="{tone(tot_pl)}">'
-            f'{money(tot_pl, signed=True)}</span></td></tr></tfoot></table></div>')
-
-
-def _fills_html(rows: list[dict]) -> str:
-    if not rows:
-        return ('<div class="card-body"><div class="empty">No trades yet. The AI places orders after the US close; '
-                'they fill at the next market open.</div></div>')
-    body = "".join(
-        f'<tr><td>{nice_day(r["date"], year=False)}<span class="yr"> {r["date"][:4]}</span></td>'
-        f'<td class="sym">{esc(r["symbol"])}</td>'
-        f'<td><span class="badge {"up" if r["side"] == "Buy" else "down"}">{esc(r["side"])}</span></td>'
-        f'<td class="num">{qty(r["qty"])}</td><td class="num">{money(r["price"])}</td>'
-        f'<td class="num">{money(r["value"])}</td></tr>' for r in rows)
-    return ('<div class="table-wrap"><table><thead><tr><th>Date</th><th>Stock</th><th>Side</th>'
-            '<th class="num">Quantity</th><th class="num">Fill price</th><th class="num">Value</th></tr></thead>'
-            f'<tbody>{body}</tbody></table></div>')
-
-
-def _chip(call: str) -> str:
-    c = call.strip().lower()
-    kind = "up" if c in ("buy", "overweight") else "down" if c in ("sell", "underweight") else \
-        "warn" if c == "error" else "flat"
-    return f'<span class="badge {kind}">{esc(call or "–")}</span>'
-
-
-def _calls_html(calls: dict, first: int) -> str:
+def _calls_html(calls: dict) -> str:
     if not calls.get("items"):
         return '<div class="empty">No AI calls yet. The first run report will appear here.</div>'
     note = ('<div class="notice">This was a check run – the calls were made but no orders were placed.</div>'
             if calls.get("dry_run") else "")
-    cards = []
-    for k, it in enumerate(calls["items"]):
-        share = it.get("share_after")
-        bar = "" if share is None else (
-            f'<div class="slice"><div class="track"><span style="--w:{min(max(share, 0), 1):.3f}"></span></div>'
-            f'<span class="slice-txt">{share:.0%} of its slice</span></div>')
+    rows = []
+    for it in calls["items"]:
+        share = "" if it.get("share_after") is None else f'{it["share_after"]:.0%} of its slice'
         order = it.get("order") or "none"
-        order_txt = "No order" if order == "none" else f"Order: {esc(order)}"
-        summary = f'<p class="why">{esc(it["summary"])}</p>' if it.get("summary") else ""
-        detail = (f'<details><summary>Read more{CHEVRON}</summary><div class="more"><p>{esc(it["detail"])}</p>'
-                  '</div></details>' if it.get("detail") else "")
-        cards.append(f'<article class="call reveal" style="--i:{first + k}"><div class="call-top">'
-                     f'<span class="ticker">{esc(it["ticker"])}</span>{_chip(it.get("call", ""))}</div>'
-                     f'{bar}<div class="order">{order_txt}</div>{summary}{detail}</article>')
-    return note + '<div class="calls">' + "".join(cards) + "</div>"
+        order_txt = "no order" if order == "none" else f"order: {esc(order)}"
+        meta = " · ".join(x for x in (share, order_txt) if x)
+        summary = f'<p>{esc(it["summary"])}</p>' if it.get("summary") else ""
+        more = (f'<details><summary>Read more{CHEVRON}</summary><p class="more">{esc(it["detail"])}</p></details>'
+                if it.get("detail") else "")
+        rows.append(f'<div class="why"><div class="why-top"><b>{esc(it["ticker"])}</b>'
+                    f'{badge(it.get("call") or "–", call_kind(it.get("call")))}<span class="muted">{meta}</span></div>'
+                    f'{summary}{more}</div>')
+    return note + '<div class="whys">' + "".join(rows) + "</div>"
+
+
+def _positions_html(rows: list[dict]) -> str:
+    if not rows:
+        return '<div class="empty">No open positions – the whole account is in cash.</div>'
+    body = "".join(
+        f'<tr><td><b>{esc(r["symbol"])}</b></td><td class="n">{qty(r["qty"])}</td>'
+        f'<td class="n hide-s">{money(r["avg_price"])}</td><td class="n">{money(r["market_value"])}</td>'
+        f'<td class="n">{delta_badge(r["pl"], money(abs(r["pl"])))}<span class="plp {tone(r["pl"])}">'
+        f'{pct(r["pl_pct"])}</span></td></tr>' for r in rows)
+    tot_mv, tot_pl = sum(r["market_value"] for r in rows), sum(r["pl"] for r in rows)
+    return ('<div class="tw"><table><thead><tr><th>Stock</th><th class="n">Qty</th><th class="n hide-s">Avg price</th>'
+            f'<th class="n">Value</th><th class="n">Profit / loss</th></tr></thead><tbody>{body}</tbody><tfoot><tr>'
+            f'<td>Total</td><td></td><td class="hide-s"></td><td class="n">{money(tot_mv)}</td>'
+            f'<td class="n {tone(tot_pl)}">{money(tot_pl, signed=True)}</td></tr></tfoot></table></div>')
+
+
+def _fills_html(rows: list[dict]) -> str:
+    if not rows:
+        return ('<div class="empty">No trades yet. The AI places orders after the US close; '
+                'they fill at the next market open.</div>')
+    body = "".join(
+        f'<tr><td>{nice_day(r["date"], year=False)}</td><td><b>{esc(r["symbol"])}</b></td>'
+        f'<td>{badge(r["side"], "up" if r["side"] == "Buy" else "down")}</td><td class="n">{qty(r["qty"])}</td>'
+        f'<td class="n hide-s">{money(r["price"])}</td><td class="n">{money(r["value"])}</td></tr>' for r in rows)
+    return ('<div class="tw"><table><thead><tr><th>Date</th><th>Stock</th><th>Side</th><th class="n">Qty</th>'
+            '<th class="n hide-s">Fill price</th><th class="n">Value</th></tr></thead>'
+            f'<tbody>{body}</tbody></table></div>')
 
 
 CSS = """
-:root{--navy:#1A2340;--blue:#4A55D6;--orange:#C2410C;--lavender:#EEF0FB;--bg:#FAFAFB;--surface:#FFFFFF;
---text:#1A2340;--text-2:#5D6377;--text-3:#8B90A3;--hair:rgba(26,35,64,.09);--hair-2:rgba(26,35,64,.055);
---up:#15803D;--up-bg:rgba(21,128,61,.09);--down:#BE2B2B;--down-bg:rgba(190,43,43,.08);--warn:#92400E;
---warn-bg:rgba(217,119,6,.12);--shadow:0 1px 1px rgba(26,35,64,.03),0 2px 8px -2px rgba(26,35,64,.06);
---radius:14px;--ease-out:cubic-bezier(.23,1,.32,1);color-scheme:light;interpolate-size:allow-keywords}
+:root{--navy:#1A2340;--blue:#4A55D6;--orange:#C2410C;--lav:#EEF0FB;--g50:#F9FAFB;--g100:#F3F4F6;--g200:#E5E7EB;
+--g400:#9CA3AF;--g500:#6B7280;--g700:#374151;--up:#047857;--upbg:#ECFDF5;--down:#B91C1C;--downbg:#FEF2F2;
+--ease:cubic-bezier(.23,1,.32,1);color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 ui-sans-serif,-apple-system,BlinkMacSystemFont,
-"Segoe UI","Inter","Liberation Sans",Arial,sans-serif;-webkit-font-smoothing:antialiased;
--moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
-::selection{background:rgba(74,85,214,.16)}
+body{margin:0;background:var(--g50);color:var(--navy);font:14px/1.5 ui-sans-serif,-apple-system,BlinkMacSystemFont,
+"Segoe UI","Inter","Liberation Sans",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
-main{max-width:1000px;margin:0 auto;padding:44px 20px 48px}
-table,.value,.num,.tip b{font-variant-numeric:tabular-nums}
-
-.brand{font-size:13px;font-weight:500;color:var(--text-3)}
-.titlerow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:6px}
-h1{font-size:27px;line-height:1.2;font-weight:600;letter-spacing:-.028em;margin:0}
-.lede{color:var(--text-2);margin:10px 0 0;max-width:64ch}
-.updated{color:var(--text-3);font-size:13px;margin:4px 0 0}
-.pills{display:flex;flex-wrap:wrap;gap:6px}
-.pill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;
-font-weight:500;color:var(--text-2);background:var(--surface);box-shadow:inset 0 0 0 1px var(--hair)}
-.pill.live{color:#166534}
-.live-dot{position:relative;width:7px;height:7px;border-radius:50%;background:#22A35A}
-.live-dot::after{content:"";position:absolute;inset:0;border-radius:inherit;background:inherit}
-
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:28px;background:var(--surface);
-border:1px solid var(--hair);border-radius:var(--radius);box-shadow:var(--shadow)}
-.stat{padding:18px 20px 20px;min-width:0}
-.stat+.stat{border-left:1px solid var(--hair-2)}
-.label{font-size:13px;font-weight:500;color:var(--text-2)}
-.value{font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-.032em;margin-top:8px;white-space:nowrap}
-.cents{font-size:.6em;font-weight:500;letter-spacing:-.01em;opacity:.55}
-.stat .sub{font-size:13px;color:var(--text-3);margin-top:6px;line-height:1.45}
-.up{color:var(--up)}.down{color:var(--down)}
-.value.flat{color:var(--text)}
-.badge{display:inline-flex;align-items:center;height:21px;padding:0 7px;border-radius:6px;font-size:12px;
-font-weight:500;white-space:nowrap}
-.badge.up{color:var(--up);background:var(--up-bg)}.badge.down{color:var(--down);background:var(--down-bg)}
-.badge.flat{color:var(--text-2);background:var(--lavender)}.badge.warn{color:var(--warn);background:var(--warn-bg)}
-
-.card{background:var(--surface);border:1px solid var(--hair);border-radius:var(--radius);box-shadow:var(--shadow);
-margin-top:16px;overflow:hidden}
-.card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;
-padding:16px 20px 4px}
-h2{font-size:15px;font-weight:600;letter-spacing:-.012em;margin:0}
-h2 .h2sub{color:var(--text-3);font-weight:500}
-.card-body{padding:10px 20px 20px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--text-2)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.sw{display:inline-block;width:9px;height:9px;border-radius:3px}
-.sw.ai{background:var(--blue)}.sw.bh{background:var(--orange)}
-.sw.start{width:14px;height:0;border-radius:0;border-top:1.5px dashed rgba(26,35,64,.45)}
-
-.chart-wrap{position:relative;padding:6px 14px 12px}
-svg.chart{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;cursor:crosshair}
-svg.narrow{display:none}
-svg .grid{stroke:rgba(26,35,64,.06)}
-svg text{font-family:inherit;font-size:11px;fill:var(--text-3)}
-svg .ylab{text-anchor:end}
-svg .startline{stroke:rgba(26,35,64,.38);stroke-width:1.2;stroke-dasharray:4 4}
-svg .startlab{fill:var(--text-2);font-weight:500;text-anchor:end}
-svg .line{fill:none;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
-svg .line.ai{stroke:var(--blue)}svg .line.bh{stroke:var(--orange)}
-svg .dot{stroke:#fff;stroke-width:1.5}svg .dot.ai,svg .hdot.ai{fill:var(--blue)}svg .dot.bh,svg .hdot.bh{fill:var(--orange)}
-svg .cross{stroke:rgba(26,35,64,.2);stroke-width:1;opacity:0;transition:opacity .15s var(--ease-out)}
-svg .hdot{stroke:#fff;stroke-width:2;opacity:0;transition:opacity .15s var(--ease-out)}
-.hovering svg .cross,.hovering svg .hdot.on{opacity:1}
-.tip{position:absolute;left:0;top:0;z-index:2;pointer-events:none;min-width:168px;padding:9px 11px;border-radius:10px;
-background:var(--surface);box-shadow:0 0 0 1px var(--hair),0 8px 24px -6px rgba(26,35,64,.18);font-size:12.5px;
-opacity:0;scale:.96;transform-origin:0 50%;transition:opacity .15s var(--ease-out),scale .15s var(--ease-out)}
-.hovering .tip{opacity:1;scale:1}
-.tip .t{font-weight:600;margin-bottom:5px}
-.tip .r{display:flex;align-items:center;justify-content:space-between;gap:18px;color:var(--text-2);line-height:1.7}
-.tip .r b{color:var(--text);font-weight:600}
-.tip .r i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px}
-.tip .diff{border-top:1px solid var(--hair-2);margin-top:4px;padding-top:4px}
-
-.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 8px 8px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-size:12.5px;font-weight:500;color:var(--text-3);text-align:left;padding:10px 12px;white-space:nowrap}
-td{padding:11px 12px;border-top:1px solid var(--hair-2);white-space:nowrap}
-tbody tr{transition:background-color .15s var(--ease-out)}
-tfoot td{font-weight:600;border-top:1px solid var(--hair)}
-.num{text-align:right}
-.sym{font-weight:600}
-td .plpct{margin-left:8px}
-
-.empty{padding:22px 18px;border-radius:10px;border:1px dashed rgba(26,35,64,.14);background:var(--bg);
-color:var(--text-2);font-size:14px;text-align:center}
-.section-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;
-margin-top:40px}
-.section-note{color:var(--text-3);font-size:13px;margin:6px 0 14px;max-width:70ch}
-.notice{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--warn-bg);color:var(--warn);
-font-size:13.5px;font-weight:500}
-.calls{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px}
-.call{background:var(--surface);border:1px solid var(--hair);border-radius:var(--radius);box-shadow:var(--shadow);
-padding:16px 18px 17px;transition:border-color .2s var(--ease-out),box-shadow .2s var(--ease-out)}
-.call-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ticker{font-size:16px;font-weight:600;letter-spacing:-.012em}
-.slice{display:flex;align-items:center;gap:10px;margin-top:14px}
-.track{flex:1;height:6px;border-radius:999px;background:var(--lavender);overflow:hidden}
-.track span{display:block;height:100%;background:var(--blue);border-radius:999px;
-clip-path:inset(0 calc((1 - var(--w)) * 100%) 0 0 round 999px)}
-.slice-txt{font-size:12.5px;color:var(--text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.order{font-size:12.5px;color:var(--text-3);margin-top:4px}
-.why{margin:12px 0 0;font-size:14px;line-height:1.55}
-details{margin-top:10px}
-summary{display:inline-flex;align-items:center;gap:4px;cursor:pointer;list-style:none;user-select:none;
-font-size:13px;font-weight:500;color:var(--blue);transition:transform .15s var(--ease-out)}
+table,.kv,.ro-val,.bli b,.n{font-variant-numeric:tabular-nums}
+.muted{color:var(--g500)}.up{color:var(--up)}.down{color:var(--down)}
+header{background:#fff;border-bottom:1px solid var(--g200)}
+.bar{max-width:1180px;margin:0 auto;padding:18px 24px 0;display:flex;flex-wrap:wrap;align-items:flex-start;
+gap:10px 16px;justify-content:space-between}
+.kicker{font-size:12px;font-weight:600;color:var(--blue);letter-spacing:.02em}
+h1{font-size:20px;margin:2px 0 0;font-weight:650;letter-spacing:-.02em}
+.subt{color:var(--g500);font-size:13px;margin-top:2px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;padding-top:4px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:6px;font-weight:500;font-size:12px;
+border:1px solid var(--g200);background:#fff;color:var(--g700)}
+.pill.ok{border-color:#A7F3D0;background:var(--upbg);color:var(--up)}
+.pill.ok i{width:6px;height:6px;border-radius:50%;background:#10B981}
+nav{max-width:1180px;margin:0 auto;padding:0 24px;display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+nav a{color:var(--g500);text-decoration:none;font-weight:500;padding:12px 0 11px;border-bottom:2px solid transparent;
+white-space:nowrap;transition:color .15s var(--ease)}
+nav a.on{color:var(--blue);border-color:var(--blue)}
+main{max-width:1180px;margin:0 auto;padding:24px}
+section{scroll-margin-top:16px}
+.grid{display:grid;gap:16px}.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.c3{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mt{margin-top:16px}
+.card{background:#fff;border:1px solid var(--g200);border-radius:10px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.04);
+min-width:0}
+.kl{color:var(--g500);font-size:13.5px}
+.kv{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:2px;white-space:nowrap}
+.krow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-size:13px;color:var(--g500)}
+.bdg{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:6px;font-size:12px;font-weight:600;
+white-space:nowrap}
+.bdg.up{background:var(--upbg);color:var(--up)}.bdg.down{background:var(--downbg);color:var(--down)}
+.bdg.flat{background:var(--g100);color:var(--g700)}.bdg.err{background:#FFFBEB;color:#92400E}
+svg.spark{display:block;width:100%;height:36px;margin-top:12px}.spark-gap{height:36px;margin-top:12px}
+.spark .sl{fill:none;stroke-width:1.75;vector-effect:non-scaling-stroke;stroke-linejoin:round}.spark .sa{opacity:.12}
+.spark.ai .sl{stroke:var(--blue)}.spark.ai .sa{fill:var(--blue)}
+.spark.bh .sl{stroke:var(--orange)}.spark.bh .sa{fill:var(--orange)}
+.pb{height:8px;background:var(--g100);border-radius:999px;margin-top:16px;overflow:hidden}
+.pb span{display:block;height:100%;border-radius:999px;background:var(--blue)}
+h2{margin:0;font-size:15px;font-weight:600}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-bottom:12px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--g500)}
+.lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.lg i.dash{width:14px;height:0;border-radius:0;border-top:1.5px dashed var(--g400);vertical-align:middle}
+.ro{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;min-height:58px}
+.ro-when{width:100%;font-size:12.5px;color:var(--g500);font-weight:500}
+.ro-val{font-size:30px;font-weight:650;letter-spacing:-.03em;line-height:1.1}
+.ro-val .c{font-size:.6em;color:var(--g400);letter-spacing:-.01em}
+.ro-bh{font-size:13px;color:var(--g500)}.ro-bh b{color:var(--navy);font-weight:600}
+.ro-bh b.down{color:var(--down)}.ro-bh b.up{color:var(--up)}
+.chartbox{position:relative;height:220px;margin:14px 0 0;cursor:crosshair;touch-action:pan-y;outline-offset:6px}
+.chartbox svg{display:block;width:100%;height:220px;overflow:visible}
+.chartbox .base{stroke:var(--g400);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.chartbox .ln{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.chartbox .ln.ai{stroke:var(--blue);stroke-width:2.5}.chartbox .ln.bh{stroke:var(--orange);stroke-width:1.75;opacity:.8}
+.chartbox .cross{stroke:var(--g400);stroke-width:1;vector-effect:non-scaling-stroke;opacity:0;
+transition:opacity .15s var(--ease)}
+.chartbox.scrub .cross{opacity:1}
+.mk{position:absolute;width:11px;height:11px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);
+box-shadow:0 1px 3px rgba(26,35,64,.3);pointer-events:none}
+.mk.ai{background:var(--blue)}.mk.bh{background:var(--orange)}
+.baselab{position:absolute;right:0;transform:translateY(-130%);font-size:11.5px;color:var(--g500);font-weight:500;
+background:rgba(255,255,255,.85);padding:0 4px;border-radius:4px;pointer-events:none}
+.xaxis{position:relative;height:22px;margin-top:6px;font-size:12px;color:var(--g400)}
+.xaxis span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.xaxis span.first{transform:none}.xaxis span.last{transform:translateX(-100%)}
+.hint{font-size:12px;color:var(--g400);margin-top:2px}
+.sumrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--g200);margin-top:14px;
+padding-top:14px}
+.sumrow div{font-size:12.5px;color:var(--g500)}.sumrow b{display:block;font-size:16px;color:var(--navy)}
+.sumrow b.up{color:var(--up)}.sumrow b.down{color:var(--down)}
+.donut{display:grid;place-items:center;position:relative;margin:4px 0 14px}
+.donut svg{width:170px;height:170px;transform:rotate(-90deg)}
+.donut .ctr{position:absolute;text-align:center}.donut .ctr b{display:block;font-size:19px;letter-spacing:-.02em}
+.donut .ctr span{font-size:12px;color:var(--g500)}
+.bl{display:grid;gap:8px}.bli{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
+.blb{flex:1;height:28px;border-radius:6px;background:var(--g50);position:relative;overflow:hidden}
+.blb span{position:absolute;inset:0 auto 0 0;background:#E0E3FA;border-radius:6px}
+.blb em{position:relative;font-style:normal;padding-left:10px;line-height:28px;font-weight:500;color:var(--g700)}
+.bli b{min-width:36px;text-align:right}
+.trk{display:grid;grid-template-columns:52px minmax(0,1fr) 104px;align-items:center;gap:12px;padding:9px 0;
+border-top:1px solid var(--g100)}
+.trk:first-child{border-top:0}.trk b{font-size:13.5px}.trk .last{text-align:right}
+.blocks{display:flex;gap:3px}.blocks i{flex:1;height:30px;border-radius:3px;background:var(--g100)}
+.blocks i.up{background:#10B981}.blocks i.flat{background:#9CA3AF}.blocks i.down{background:#F43F5E}
+.blocks i.err{background:#F59E0B}.blocks i.none{background:#fff;box-shadow:inset 0 0 0 1px var(--g200)}
+.blocks i.soon{background:var(--g100)}
+.tl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--g400);margin:6px 116px 0 64px}
+.narrow-only{display:none}
+.notice{margin:0 0 12px;padding:10px 14px;border-radius:8px;background:#FFFBEB;color:#92400E;font-weight:500}
+.whys{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 24px}
+.why{padding:12px 0;border-top:1px solid var(--g100)}
+.why-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.why-top b{font-size:14px}
+.why-top .muted{font-size:12.5px}
+.why p{margin:6px 0 0;font-size:13.5px;color:var(--g700)}
+details{margin-top:4px}
+summary{display:inline-flex;align-items:center;gap:4px;cursor:pointer;list-style:none;font-size:13px;font-weight:500;
+color:var(--blue);user-select:none}
 summary::-webkit-details-marker{display:none}
-summary:active{transform:scale(.97)}
-summary .chev{transition:transform .25s var(--ease-out)}
-details[open] summary .chev{transform:rotate(90deg)}
-details::details-content{block-size:0;overflow:hidden;
-transition:block-size .3s var(--ease-out),content-visibility .3s allow-discrete}
-details[open]::details-content{block-size:auto}
-.more p{margin:8px 0 0;font-size:13px;line-height:1.6;color:var(--text-2)}
-
-footer{margin-top:40px}
-.spend{padding:18px 20px 20px}
-.spend-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 16px}
-.spend .big{font-size:21px;font-weight:600;letter-spacing:-.025em;margin-top:6px;font-variant-numeric:tabular-nums}
-.spend .of{font-size:14px;font-weight:500;letter-spacing:0;color:var(--text-3)}
-.spend .calls-n{font-size:13px;color:var(--text-3)}
-.meter{height:6px;border-radius:999px;background:var(--lavender);margin-top:14px;overflow:hidden}
-.meter span{display:block;height:100%;width:max(calc(var(--w) * 100%),6px);background:var(--blue);border-radius:999px}
-.banner{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:14px;padding:13px 16px;
-border-radius:12px;background:var(--navy);color:#fff;font-size:14px;font-weight:500;text-align:center}
-.banner svg{flex:none;opacity:.8}
-.fine{font-size:12.5px;color:var(--text-3);text-align:center;margin:14px 0 0}
-
-@media (hover:hover) and (pointer:fine){
-tbody tr:hover{background:rgba(26,35,64,.022)}
-.call:hover{border-color:rgba(26,35,64,.15);box-shadow:0 1px 1px rgba(26,35,64,.03),0 10px 28px -10px rgba(26,35,64,.16)}
-summary:hover{color:#3A44C0}}
-
-@media (prefers-reduced-motion:no-preference){
-.reveal{animation:enter .6s var(--ease-out) both;animation-delay:calc(var(--i,0) * 55ms)}
-svg .line{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.2s var(--ease-out) .3s forwards}
-svg .area,svg .dot{opacity:0;animation:fade .6s var(--ease-out) .9s forwards}
-.track span{animation:grow .9s var(--ease-out) both;animation-delay:calc(var(--i,0) * 55ms + .25s)}
-.live-dot::after{animation:ping 2.4s var(--ease-out) infinite}}
-@keyframes enter{from{opacity:0;transform:translateY(10px);filter:blur(4px)}}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes fade{to{opacity:1}}
-@keyframes grow{from{clip-path:inset(0 100% 0 0 round 999px)}}
-@keyframes ping{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.8);opacity:0}}
-
-@media (max-width:640px){
-main{padding:26px 16px 36px}
-h1{font-size:22px}
-.lede{font-size:14.5px}
-.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-.stat{padding:14px 14px 16px}
-.stat:nth-child(3){border-left:0}
-.stat:nth-child(n+3){border-top:1px solid var(--hair-2)}
-.label{font-size:12.5px}
-.value{font-size:22px}
-.card-head{padding:14px 14px 2px}
-.card-body{padding:10px 14px 14px}
-.chart-wrap{padding:4px 6px 10px}
-svg.wide{display:none}svg.narrow{display:block}
-svg text{font-size:10.5px}
-.table-wrap{padding:0 4px 6px}
-th{font-size:11.5px;padding:9px 6px;white-space:normal;vertical-align:bottom}
-td{font-size:13px;padding:10px 6px}
-.yr{display:none}
-td .plpct{display:table;margin:3px 0 0 auto}
-.spend{padding:14px}}
+summary .chev{transition:transform .2s var(--ease)}details[open] summary .chev{transform:rotate(90deg)}
+.why .more{color:var(--g500);font-size:13px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--g500);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--g200);
+white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--g100);white-space:nowrap}
+tfoot td{font-weight:600;border-bottom:0}
+.n{text-align:right}.plp{display:block;font-size:11.5px;margin-top:2px}
+.empty{padding:22px 16px;border-radius:8px;border:1px dashed var(--g200);background:var(--g50);color:var(--g500);
+text-align:center}
+.banner{margin-top:16px;padding:12px 16px;border-radius:10px;border:1px solid #C7CBF2;background:var(--lav);
+color:var(--navy);font-weight:600;text-align:center}
+.fine{font-size:12px;color:var(--g400);text-align:center;margin-top:10px}
+@media (hover:hover) and (pointer:fine){nav a:hover{color:var(--navy)}tbody tr:hover td{background:var(--g50)}}
+@media (max-width:900px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.c3,.c2{grid-template-columns:1fr}}
+@media (max-width:560px){main{padding:16px}.bar,nav{padding-left:16px;padding-right:16px}h1{font-size:18px}
+.kv{font-size:22px}.card{padding:16px}.k4{gap:10px}.ro-val{font-size:26px}
+.trk{grid-template-columns:44px minmax(0,1fr) 84px;gap:8px}.tl{margin:6px 92px 0 52px}
+.blocks i.ph{display:none}.wide-only{display:none}.narrow-only{display:inline}
+td,th{padding:9px 6px;font-size:12.5px}.hide-s{display:none}.sumrow b{font-size:14px}}
 """
 
 JS = """
 (function(){
   var full={day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'};
-  var short={weekday:'short',hour:'2-digit',minute:'2-digit'};
-  function ago(ms){
-    var m=Math.round(ms/60000); if(m<1) return 'just now'; if(m<60) return m+' min ago';
-    var h=Math.round(m/60); if(h<24) return h+(h===1?' hour ago':' hours ago');
-    var d=Math.round(h/24); return d+(d===1?' day ago':' days ago');
-  }
-  function times(){
-    document.querySelectorAll('time[data-utc]').forEach(function(el){
-      var d=new Date(el.getAttribute('data-utc')); if(isNaN(d)) return;
-      if(el.hasAttribute('data-ago')){ el.textContent=ago(Date.now()-d); el.title=d.toLocaleString(undefined,full); }
-      else el.textContent=d.toLocaleString(undefined, el.hasAttribute('data-short')?short:full);
-    });
-  }
-  times(); setInterval(times,60000);
+  function ago(ms){var m=Math.round(ms/60000);if(m<1)return 'just now';if(m<60)return m+' min ago';
+    var h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');var d=Math.round(h/24);
+    return d+(d===1?' day ago':' days ago');}
+  function times(){document.querySelectorAll('time[data-utc]').forEach(function(el){
+    var d=new Date(el.getAttribute('data-utc'));if(isNaN(d))return;
+    if(el.hasAttribute('data-ago')){el.textContent=ago(Date.now()-d);el.title=d.toLocaleString(undefined,full);}
+    else el.textContent=d.toLocaleString(undefined,{weekday:'short',hour:'2-digit',minute:'2-digit'});});}
+  times();setInterval(times,60000);
 
-  var holder=document.getElementById('chart-data'), wrap=document.querySelector('.chart-wrap');
-  if(!holder||!wrap) return;
-  var pts=JSON.parse(holder.textContent), tip=wrap.querySelector('.tip');
-  function money(v,signed){
-    var s=v<0?'\\u2212':(signed&&v>0?'+':'');
-    return s+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  var holder=document.getElementById('perf-data'),cb=document.getElementById('cb');
+  if(!holder||!cb)return;
+  var P=JSON.parse(holder.textContent),CAP=+holder.getAttribute('data-start'),last=P.length-1,cur=last;
+  var svg=cb.querySelector('svg'),cross=cb.querySelector('.cross'),mk={a:cb.querySelector('.mk.ai'),b:cb.querySelector('.mk.bh')};
+  var el={when:document.getElementById('ro-when'),val:document.getElementById('ro-val'),
+    delta:document.getElementById('ro-delta'),bh:document.getElementById('ro-bh'),gap:document.getElementById('ro-gap')};
+  function money(v){return(v<0?'\\u2212':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function tone(v){return Math.abs(v)<0.005?'flat':(v>0?'up':'down');}
+  function place(m,x,y){if(!m)return;if(y===null){m.style.display='none';return;}m.style.display='';
+    m.style.left=x+'%';m.style.top=y+'px';}
+  function show(i){
+    cur=i;var p=P[i];el.when.textContent=i===last?(p.l==='Now'?'Now':'Latest · '+p.l):p.l;
+    if(p.a!==null){var s=money(p.a).split('.');el.val.innerHTML=s[0]+'<span class="c">.'+s[1]+'</span>';
+      var c=p.a-CAP,t=tone(c);el.delta.className='bdg '+t;
+      el.delta.textContent=(t==='up'?'\\u25B2 ':t==='down'?'\\u25BC ':'')+money(Math.abs(c))+' ('+Math.abs(c/CAP*100).toFixed(2)+'%)';}
+    el.bh.textContent=p.b===null?'\\u2013':money(p.b);
+    if(p.a!==null&&p.b!==null){var g=p.a-p.b,tg=tone(g);el.gap.className=tg;
+      el.gap.textContent=tg==='flat'?'level with it':money(Math.abs(g))+(g>0?' ahead':' behind');}
+    else{el.gap.className='';el.gap.textContent='\\u2013';}
+    place(mk.a,p.x,p.ya);place(mk.b,p.x,p.yb);
+    cross.setAttribute('x1',p.x*7.2);cross.setAttribute('x2',p.x*7.2);cb.classList.toggle('scrub',i!==last);
   }
-  function row(color,label,value,signed,cls){
-    var r=document.createElement('div'); r.className='r'+(cls?' '+cls:'');
-    var s=document.createElement('span');
-    if(color){ var i=document.createElement('i'); i.style.background=color; s.appendChild(i); }
-    s.appendChild(document.createTextNode(label));
-    var b=document.createElement('b'); b.textContent=money(value,signed);
-    if(signed) b.style.color=value<0?'#BE2B2B':(value>0?'#15803D':'');
-    r.appendChild(s); r.appendChild(b); return r;
-  }
-  function fill(p){
-    tip.textContent='';
-    var t=document.createElement('div'); t.className='t'; t.textContent=p.d; tip.appendChild(t);
-    if(p.a!==null) tip.appendChild(row('#4A55D6','AI account',p.a));
-    if(p.b!==null) tip.appendChild(row('#C2410C','Buy & hold',p.b));
-    if(p.a!==null&&p.b!==null) tip.appendChild(row(null,'AI vs buy & hold',p.a-p.b,true,'diff'));
-  }
-  wrap.querySelectorAll('svg.chart').forEach(function(svg){
-    function list(name){ return (svg.getAttribute(name)||'').split(',').map(function(s){ return s===''?null:+s; }); }
-    var xs=list('data-xs'), ya=list('data-ya'), yb=list('data-yb'), vb=svg.viewBox.baseVal, last=-1;
-    var cross=svg.querySelector('.cross'), dots=[[svg.querySelector('.hdot.ai'),ya],[svg.querySelector('.hdot.bh'),yb]];
-    function move(e){
-      var r=svg.getBoundingClientRect(); if(!r.width) return;
-      var k=vb.width/r.width, x=(e.clientX-r.left)*k, i=0;
-      for(var j=1;j<xs.length;j++) if(Math.abs(xs[j]-x)<Math.abs(xs[i]-x)) i=j;
-      cross.setAttribute('x1',xs[i]); cross.setAttribute('x2',xs[i]);
-      dots.forEach(function(d){
-        var y=d[1][i]; if(y===null){ d[0].classList.remove('on'); return; }
-        d[0].setAttribute('cx',xs[i]); d[0].setAttribute('cy',y); d[0].classList.add('on');
-      });
-      if(i!==last){ last=i; fill(pts[i]); }
-      // beside the crosshair (right of it, or left near the right edge), level with the points, never over them
-      var w=wrap.getBoundingClientRect(), ys=[ya[i],yb[i]].filter(function(v){ return v!==null; });
-      var tw=tip.offsetWidth, th=tip.offsetHeight, px=r.left-w.left+xs[i]/k;
-      var py=r.top-w.top+(Math.min.apply(null,ys)+Math.max.apply(null,ys))/2/k;
-      var left=px+14; if(left+tw>w.width-4) left=px-tw-14; left=Math.max(4,left);
-      var top=Math.max(4,Math.min(w.height-th-4,py-th/2));
-      tip.style.transform='translate('+left+'px,'+top+'px)';
-      wrap.classList.add('hovering');
-    }
-    svg.addEventListener('pointermove',move);
-    svg.addEventListener('pointerdown',move);
-    svg.addEventListener('pointerleave',function(){ wrap.classList.remove('hovering'); });
-  });
+  function nearest(e){var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,i=0;
+    for(var j=1;j<P.length;j++)if(Math.abs(P[j].x-x)<Math.abs(P[i].x-x))i=j;return i;}
+  cb.addEventListener('pointermove',function(e){show(nearest(e));});
+  cb.addEventListener('pointerdown',function(e){show(nearest(e));});
+  cb.addEventListener('pointerleave',function(){show(last);});
+  cb.addEventListener('keydown',function(e){var k=e.key,i=cur;
+    if(k==='ArrowLeft')i=Math.max(0,cur-1);else if(k==='ArrowRight')i=Math.min(last,cur+1);
+    else if(k==='Home')i=0;else if(k==='End')i=last;else return;e.preventDefault();show(i);});
+  cb.addEventListener('blur',function(){show(last);});
 })();
 """
 
 
 def render(data: dict) -> str:
-    h, m, spend, calls = data["headline"], data["market"], data["spend"], data["calls"]
+    h, m, spend, calls, pts = data["headline"], data["market"], data["spend"], data["calls"], data["chart"]
+    cap = data["start_capital"]
     if m.get("is_open") is True:
-        market = '<span class="pill live"><i class="live-dot"></i>Market open</span>'
+        market = '<span class="pill ok"><i></i>Market open</span>'
     elif m.get("is_open") is False:
-        nxt = (f' · opens <time data-utc="{m["next_open"]}" data-short>{utc_time(m["next_open"], "%a %H:%M UTC")}'
-               '</time>') if m.get("next_open") else ""
+        nxt = (f' · opens <time data-utc="{m["next_open"]}">{utc_time(m["next_open"], "%a %H:%M UTC")}</time>'
+               if m.get("next_open") else "")
         market = f'<span class="pill">US market closed{nxt}</span>'
     else:
         market = ""
     updated = data["generated_at"]
-    n_stocks = len(data["stocks"])
-    cap = f'${data["start_capital"]:,.0f}'
-    eq_note = "Live" if m.get("is_open") else "At the last market close"
+    n = len(data["stocks"])
+    acct = [p["account"] for p in pts]
+    bhs = [p["buy_hold"] for p in pts]
+    gaps = [None if a is None or b is None else a - b for a, b in zip(acct, bhs)]
+    bh_ret = None if h["buy_hold"] is None else h["buy_hold"] / cap - 1
+    gap_pts = None if bh_ret is None else (h["change_pct"] - bh_ret) * 100
     if h["buy_hold"] is None:
-        bh_note = "Available after the first run"
+        bh_when = "available after the first run"
     else:
-        when = "At live prices" if h["buy_hold_live"] else f'At the {nice_day(h["buy_hold_day"], year=False)} close'
-        gap = h["vs_buy_hold"]
-        verdict = ("AI level with it" if tone(gap) == "flat" else
-                   f'AI <span class="{tone(gap)}">{money(abs(gap))}</span> {"ahead" if gap > 0 else "behind"}')
-        bh_note = f"{when}<br>{verdict}"
+        bh_when = "since start · live prices" if h["buy_hold_live"] else \
+            f'since start · {nice_day(h["buy_hold_day"], year=False)} close'
     cash_share = h["cash"] / h["equity"] if h["equity"] else 0
-    stocks = ", ".join(data["stocks"])
     budget = spend["budget"] or 0
     used = min(spend["usd"] / budget, 1) if budget else 0
+    per_call = spend["usd"] / spend["decisions"] if spend["decisions"] else 0
     month_name = datetime.strptime(spend["month"], "%Y-%m").strftime("%B %Y")
-    calls_sub = f' <span class="h2sub">· run of {nice_day(calls["date"])}</span>' if calls.get("date") else ""
-    n_calls = len(calls.get("items") or [])
+    chart, tip = perf_chart(pts, cap)
+    gap = h["vs_buy_hold"]
+    gap_txt = "–" if gap is None else ("level with it" if tone(gap) == "flat" else
+                                       f'{money(abs(gap))} {"ahead" if gap > 0 else "behind"}')
+    ro_when = ("Now" if pts and pts[-1].get("live") else f'Latest · {nice_day(pts[-1]["date"])}') if pts else ""
+    perf_data = (f'<script type="application/json" id="perf-data" data-start="{cap}">'
+                 + json.dumps(tip).replace("<", "\\u003c") + "</script>") if tip else ""
+    calls_sub = f' <span class="muted" style="font-weight:400">· run of {nice_day(calls["date"])}</span>' \
+        if calls.get("date") else ""
+    sum_row = "" if bh_ret is None else (
+        f'<div class="sumrow"><div>AI account<b class="{tone(h["change_pct"] * 100)}">{pct(h["change_pct"])}</b></div>'
+        f'<div>Buy &amp; hold<b class="{tone(bh_ret * 100)}">{pct(bh_ret)}</b></div>'
+        f'<div>Gap<b class="{tone(gap_pts)}">{points(gap_pts)}</b></div></div>')
 
     return f"""<!doctype html>
 <html lang="en">
@@ -838,73 +868,83 @@ def render(data: dict) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#FAFAFB">
+<meta name="theme-color" content="#FFFFFF">
 <title>TradingAgents demo · Vault board dashboard</title>
 <style>{CSS}</style>
 </head>
 <body>
-<main>
-<header class="reveal" style="--i:0">
-  <div class="brand">Vault · Board dashboard</div>
-  <div class="titlerow">
-    <h1>TradingAgents demo account</h1>
-    <div class="pills"><span class="pill">Paper money</span>{market}</div>
+<header>
+  <div class="bar">
+    <div><div class="kicker">Vault · Board dashboard</div><h1>TradingAgents demo account</h1>
+      <div class="subt">A simulated ${cap:,.0f} Alpaca paper account traded by AI agents since
+      {nice_day(data["start_date"])} · {n} stocks, an equal slice each</div></div>
+    <div class="badges"><span class="pill">Paper money</span>{market}<span class="muted">Updated
+      <time data-utc="{updated}" data-ago>{utc_time(updated)}</time></span></div>
   </div>
-  <p class="lede">AI agents trade a simulated {cap} Alpaca paper account, started {nice_day(data["start_date"])}.
-  {n_stocks} stocks ({esc(stocks)}), an equal slice each.</p>
-  <p class="updated">Updated <time data-utc="{updated}" data-ago>{utc_time(updated)}</time></p>
+  <nav aria-label="Sections"><a class="on" href="#overview">Overview</a><a href="#calls">AI calls</a>
+    <a href="#positions">Positions</a><a href="#trades">Trades</a><a href="#costs">Costs</a></nav>
 </header>
-
-<section class="stats reveal" style="--i:1">
-  <div class="stat"><div class="label">Account value</div>
-    <div class="value" aria-label="{money(h["equity"])}">{money_html(h["equity"])}</div>
-    <div class="sub">{eq_note}</div></div>
-  <div class="stat"><div class="label">Since the {cap} start</div>
-    <div class="value {tone(h["change"])}">{money_html(h["change"], signed=True)}</div>
-    <div class="sub"><span class="badge {tone(h["change"])}">{pct(h["change_pct"])}</span></div></div>
-  <div class="stat"><div class="label">Buy &amp; hold, same {n_stocks} stocks</div>
-    <div class="value">{money_html(h["buy_hold"])}</div><div class="sub">{bh_note}</div></div>
-  <div class="stat"><div class="label">Cash</div><div class="value">{money_html(h["cash"])}</div>
-    <div class="sub">{cash_share:.0%} of the account</div></div>
+<main>
+<section id="overview">
+<div class="grid k4">
+  <div class="card"><div class="kl">Account value</div><div class="kv">{money(h["equity"])}</div>
+    <div class="krow">{delta_badge(h["change"], pct(abs(h["change_pct"]), signed=False))}since start</div>
+    {sparkline(acct, "ai")}</div>
+  <div class="card"><div class="kl">Buy &amp; hold, same {n} stocks</div><div class="kv">{money(h["buy_hold"])}</div>
+    <div class="krow">{delta_badge(None if bh_ret is None else bh_ret * 100,
+                                   "" if bh_ret is None else pct(abs(bh_ret), signed=False))}{bh_when}</div>
+    {sparkline(bhs, "bh")}</div>
+  <div class="card"><div class="kl">AI vs buy &amp; hold</div>
+    <div class="kv {tone(gap) if gap is not None else ""}">{money(gap, signed=True)}</div>
+    <div class="krow">{delta_badge(gap_pts, "" if gap_pts is None else f"{abs(gap_pts):.2f} pts")}
+    return gap</div>{sparkline(gaps, "ai")}</div>
+  <div class="card"><div class="kl">Cash</div><div class="kv">{money(h["cash"])}</div>
+    <div class="krow">{cash_share:.0%} of the account uninvested</div>
+    <div class="pb"><span style="width:{cash_share * 100:.1f}%"></span></div></div>
+</div>
+<div class="grid c3 mt">
+  <div class="card"><div class="hd"><h2>Performance since start</h2><div class="lg"><span><i style="background:var(--blue)">
+    </i>AI account</span><span><i style="background:var(--orange)"></i>Buy &amp; hold</span><span><i class="dash"></i>
+    ${cap:,.0f} start</span></div></div>
+    <div class="ro" aria-live="polite"><div class="ro-when" id="ro-when">{esc(ro_when)}</div>
+      <div class="ro-val" id="ro-val">{money_html(h["equity"])}</div>
+      <span id="ro-delta" class="bdg {tone(h["change"])}">{"▲ " if tone(h["change"]) == "up" else "▼ " if tone(h["change"]) == "down" else ""}{money(abs(h["change"]))} ({pct(abs(h["change_pct"]), signed=False)})</span>
+      <span class="ro-bh">Buy &amp; hold <b id="ro-bh">{money(h["buy_hold"])}</b> · AI <b id="ro-gap"
+      class="{tone(gap) if gap is not None else ""}">{gap_txt}</b></span></div>
+    {chart}
+    <div class="hint">Drag across the chart – or use the arrow keys – to see any day.</div>
+    {sum_row}</div>
+  <div class="card"><h2 style="margin-bottom:8px">Allocation</h2>{_allocation_html(data)}</div>
+</div>
 </section>
 
-<section class="card reveal" style="--i:2">
-  <div class="card-head"><h2>Account value vs buy &amp; hold</h2>
-    <div class="legend"><span><i class="sw ai"></i>AI account</span><span><i class="sw bh"></i>Buy &amp; hold</span>
-    <span><i class="sw start"></i>{cap} start</span></div></div>
-  {chart_html(data["chart"], data["start_capital"])}
+<section id="calls" class="card mt">
+  <div class="hd"><h2>AI call tracker</h2><div class="lg"><span><i style="background:#10B981"></i>Buy / Overweight</span>
+    <span><i style="background:#9CA3AF"></i>Hold</span><span><i style="background:#F43F5E"></i>Sell / Underweight</span>
+    </div></div>
+  {_tracker_html(data["tracker"])}
+  <div class="hd" style="margin:22px 0 4px"><h2>Latest reasoning{calls_sub}</h2></div>
+  {_calls_html(calls)}
 </section>
 
-<section class="card reveal" style="--i:3">
-  <div class="card-head"><h2>Positions</h2></div>
-  {_positions_html(data["positions"])}
-</section>
+<div class="grid c2 mt">
+  <section id="positions" class="card"><h2 style="margin-bottom:8px">Positions</h2>{_positions_html(data["positions"])}
+  </section>
+  <section id="trades" class="card"><h2 style="margin-bottom:8px">Recent trades <span class="muted"
+    style="font-weight:400">· fills</span></h2>{_fills_html(data["fills"])}</section>
+</div>
 
-<section class="card reveal" style="--i:4">
-  <div class="card-head"><h2>Recent trades <span class="h2sub">· fills</span></h2></div>
-  {_fills_html(data["fills"])}
-</section>
+<section id="costs" class="card mt"><div class="hd" style="margin-bottom:4px"><h2>Claude spend · {esc(month_name)}</h2>
+  <span class="muted">{money(spend["usd"])} of {money(budget).replace(".00", "")} · {spend["decisions"]} AI calls
+  · ~{money(per_call)} per call</span></div>
+  <div class="pb" role="img" aria-label="{used:.0%} of the monthly budget used"><span
+    style="width:{max(used * 100, 1.5 if spend["usd"] else 0):.1f}%"></span></div></section>
 
-<section>
-  <div class="section-head reveal" style="--i:5"><h2>Latest AI calls{calls_sub}</h2></div>
-  <p class="section-note reveal" style="--i:5">The bar shows how much of each stock's slice the AI wants in the
-  stock after its call. Orders go in after the US close and fill at the next open.</p>
-  {_calls_html(calls, first=6)}
-</section>
-
-<footer class="reveal" style="--i:{6 + n_calls}">
-  <div class="card spend">
-    <div class="spend-top"><div><div class="label">Claude spend · {esc(month_name)}</div>
-      <div class="big">{money(spend["usd"])} <span class="of">of {money(budget).replace(".00", "")} budget</span>
-      </div></div><div class="calls-n">{spend["decisions"]} AI calls this month</div></div>
-    <div class="meter" role="img" aria-label="{used:.0%} of the monthly budget used"><span style="--w:{used:.4f}">
-    </span></div>
-  </div>
-  <div class="banner">{INFO}<span>{esc(BANNER)}</span></div>
-  <p class="fine">Updates after each nightly run and hourly while the US market is open.
-  Data: Alpaca paper account and the bot's run reports.</p>
-</footer>
+<div class="banner">{esc(BANNER)}</div>
+<p class="fine">Updates after each nightly run and hourly while the US market is open.
+Data: Alpaca paper account and the bot's run reports.</p>
 </main>
+{perf_data}
 <script>{JS}</script>
 </body>
 </html>

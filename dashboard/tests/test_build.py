@@ -202,3 +202,42 @@ def test_sample_file_builds_the_whole_page(tmp_path, monkeypatch):
         assert "PA0000FAKE" not in text and "fake-order-1" not in text
     assert "$996.77" in page and "NVDA" in page and b.BANNER in page
     assert "<script src" not in page and "<link" not in page  # self-contained
+
+
+def test_call_tracker_marks_each_weekday_and_pads_with_upcoming_days():
+    ledger = [{"date": "2026-11-30", "ticker": "NVDA", "rating": "Overweight"},
+              {"date": "2026-12-01", "ticker": "NVDA", "rating": "Hold"},
+              {"date": "2026-12-01", "ticker": "KO", "rating": "Sell"}]
+    tr = b.call_tracker(ledger, ["NVDA", "KO"], "2026-11-30", "2026-12-02", slots=6)
+    # Mon 30 Nov to Wed 2 Dec, then Thu, Fri and the next Monday (weekends skipped)
+    assert tr["days"] == ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07"]
+    assert tr["rows"] == [{"ticker": "NVDA", "calls": {"2026-11-30": "Overweight", "2026-12-01": "Hold"}},
+                          {"ticker": "KO", "calls": {"2026-12-01": "Sell"}}]
+    # a long run keeps only the newest days
+    long = b.call_tracker([], ["KO"], "2026-01-05", "2026-12-02", slots=5)
+    assert long["days"] == ["2026-11-26", "2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02"]
+
+
+def test_slices_show_how_much_of_each_stock_slice_is_invested(tmp_path):
+    state = make_state(tmp_path, equity="2026-11-30,1000.00,1000.00\n")
+    pos = [{"symbol": "NVDA", "qty": "1", "avg_entry_price": "150", "market_value": "150",
+            "unrealized_pl": "0", "unrealized_plpc": "0"}]
+    data = b.shape(raw_account("1000.00", "850.00", positions=pos), state, NOW)
+    assert data["slices"] == [{"ticker": "NVDA", "alloc": 200.0, "value": 150.0, "share": 0.75},
+                              {"ticker": "KO", "alloc": 200.0, "value": 0.0, "share": 0.0}]
+    page = b.render(data)
+    assert "75%" in page and "85% of the account uninvested" in page
+
+
+def test_tracker_and_reasoning_render_from_the_ledger_and_report(tmp_path):
+    state = make_state(tmp_path, equity="2026-11-30,1000.00,1000.00\n",
+                       ledger="2026-12-01,NVDA,paper,Overweight,152.55,0.0,0.75,buy,150.0,0.0,200.0,x,0.5,6.8,\n",
+                       reports={"2026-12-01": REPORT.format(day="2026-12-01", mode="Alpaca paper account")})
+    page = b.render(b.shape(raw_account(), state, NOW))
+    assert 'title="1 Dec 2026: Overweight"' in page
+    assert 'title="30 Nov 2026: no run"' in page and 'title="3 Dec 2026: upcoming"' in page
+    assert "2 Dec 2026: runs after today&#x27;s US close" in page
+    # phones show the first 12 days while the run is young, so the days with calls stay visible
+    assert '<i class="up" title="1 Dec 2026' in page and page.count(' ph" title=') == 2 * 10
+    assert "75% of its slice · order: buy $150.00" in page
+    assert "Read more" in page and "Deploy 30-40% now…" in page
