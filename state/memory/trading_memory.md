@@ -997,3 +997,270 @@ What would change this call: two or more consecutive quarters of positive or mat
 
 <!-- ENTRY_END -->
 
+[2026-12-07 | AMZN | Hold | pending]
+
+DECISION:
+**Rating**: Hold
+
+**Executive Summary**: No current AMZN exposure; do not initiate a position ahead of the late-January 2027 Q4 earnings/AWS guidance catalyst. If entering at all, the Neutral analyst's tranched approach is the most defensible framework: a small starter tranche (~25-30% of intended size) only on a pullback toward/above the 200-day MA ($247.70) with a tight ATR-based stop (~$240, ~2x ATR of 9.23), adding a second tranche only on a confirmed break above $265 with volume/MACD confirmation, and the final tranche only after AWS guidance confirms acceleration toward 35-40%+ with credible FCF stabilization. Given zero existing exposure, the default action today is to hold cash and wait — the risk/reward of forcing size into a binary, unresolved catalyst is not compelling enough to deploy capital from the 9,423.08 USD cash position now.
+
+**Investment Thesis**: The debate did not produce a decisive winner. The Aggressive analyst's 60-40/65-35 upside skew was directly undercut by the Neutral analyst's probability critique: the bull case requires three correlated contingencies (AWS acceleration to 40%+, Trainium commercialization success, positive capex ROI) that are not independent — if enterprise AI demand disappoints, all three fail together, meaning the realistic odds are closer to 45-55 or 50-50, not the aggressive analyst's claimed asymmetry. The TD Cowen $360 PT and 73% bullish retail sentiment are real but represent one institution's forecast and early-stage retail enthusiasm, not confirmed fundamentals — the bull thesis explicitly concedes the crux (AWS acceleration) is unproven.
+
+The Conservative analyst's hard-number concerns are the strongest unrebutted evidence in the debate: TTM FCF of -$34.7B, capex up 78% QoQ to a $230-250B annualized run-rate, cash down 45% in two quarters, sub-1.0 current ratio, and a pattern of insider selling (Bezos selling 20.1M shares in July 2026 near highs, not buying dips) that the aggressive analyst's "estate planning" explanation doesn't fully neutralize given the scale and timing. However, the Conservative analyst's 15-20% downside scenario was itself tempered by the Neutral analyst's point that prediction markets show only 13% probability of a $2.0-2.5T market-cap collapse scenario — the market isn't pricing demand destruction as the base case either.
+
+The Neutral analyst's critique of both sides was the most rigorous: it showed the aggressive case overstates conviction via correlated-probability error, while showing the conservative case overstates downside likelihood relative to what prediction markets and Bloomberg Intelligence data actually imply. This leaves the setup genuinely balanced — a range-bound consolidation ($247.70-$265) ahead of a binary catalyst, exactly as the Research Manager and Trader concluded. Technicals reinforce this: MACD rolling over, price below the 50-day MA, RSI neutral at 48.59 — no confirmed reversal or breakout signal exists yet in either direction.
+
+Because there is no existing AMZN position, "Hold" here means staying in cash rather than managing an existing holding — the bar to commit fresh capital into a binary, unresolved catalyst (AWS guidance due ~late January 2027) is not cleared by either side's evidence. What would change this: (1) AWS Q4 guidance stepping up clearly toward 35-40%+ growth with a credible FCF path back toward breakeven → upgrade toward Buy/Overweight; (2) AWS guidance disappointing (stays 20-25%) with capex still at/above $77B/quarter run-rate and no normalization → avoid entry entirely / treat as Sell-equivalent avoidance; (3) a confirmed technical break above $265 with volume and positive MACD cross, or a pullback to $247-250 holding with RSI<30 reversal, would open a tranched entry point per the Neutral analyst's framework even before earnings.
+
+**Price Target**: 267.0
+
+**Time Horizon**: 2-3 months (through Q4 2026 earnings/AWS guidance in late January 2027)
+
+<!-- ENTRY_END -->
+
+[2026-12-07 | UBER | Hold | pending]
+
+DECISION:
+**Rating**: Hold
+
+**Executive Summary**: No current UBER position; initiate none for now. With $9,423.08 cash and an existing AVGO holding, stay on the sidelines rather than deploying capital into a name with genuinely conflicting signals. If a small starter position is desired to maintain optionality, limit it to ~1-2% of liquid capital ($100-$190) only on weakness toward $62-63 with a hard stop at $60, not a full-size entry. The real decision point is Q4 2026/Q1 2027 earnings: a re-underwrite to Overweight is warranted if operating margin stabilizes above ~12% and sequential operating income growth resumes; a move to Underweight/avoid is warranted if margins compress further toward 8-9% for a second straight quarter. Time horizon: 6-10 weeks to the next earnings catalyst before taking a directional stance.
+
+**Investment Thesis**: The three analysts land in genuinely different places, and weighing them on merits rather than volume favors caution over action. The Aggressive analyst's case rests on a forward EPS of $4.40 and a 14.5x-to-18-20x re-rating argument, but both the Conservative and Neutral analysts independently rebuild the EPS math from the same Q3 data (9.8% margin vs. 13.3% in Q2) and arrive at $3.60-3.90 EPS — an 18%+ haircut that erodes the entire "cheap stock" thesis down to fair-value territory (16-17x), not a bargain. That convergence between two independent analysts on the EPS correction is the most decisive piece of evidence in this debate, and it directly undercuts the Aggressive analyst's 3-5%/2-3x-benchmark overweight sizing recommendation.
+
+The Conservative analyst's push to actively reduce/avoid is also not fully earned: the robotaxi and drone-delivery threats remain, per the Neutral analyst's own quantification attempt, unmeasured in actual financial impact ("five basis points? 150?") — real but still speculative medium-term risk, not a present-tense earnings event. The insider-buying debate is a wash (CEO's $10M buy is immaterial against his own larger prior sales at higher prices), as both Conservative and the original Research Manager agree.
+
+The Neutral analyst's scenario math is the most rigorous offered: a beat case ($4.40 EPS, 16x multiple) implies ~$70 (10% upside from ~$64), while a miss case ($3.60 EPS, 13x multiple) implies ~$47 (27% downside) — a skew that is not asymmetrically favorable, contradicting the Aggressive analyst's claimed 3:1 risk-reward and instead supporting a size-down, not size-up, posture. Technicals reinforce the stalemate: oversold RSI (37.59) without MACD divergence or volume confirmation is, per the Neutral and Conservative analysts, a continuation-risk signal as much as a bounce setup.
+
+Net assessment: the bear/conservative side wins the specific valuation argument (EPS correction is real and corroborated twice), but doesn't win decisively enough to justify an active Sell given no current position and genuinely unresolved competitive timelines. The bull case's upside math no longer holds once the EPS assumption is corrected, which tips the scale away from initiating a position now, but the lack of proven financial damage from competitive threats and the absence of a confirmed trend-break keeps this from being a conviction Sell/Avoid either. This is a case where evidence remains balanced after properly weighing it — Hold (no new entry) is the correct sizing given zero current exposure.
+
+What would change this call: (1) Q4/Q1 earnings showing margin recovery above ~12% and resumed sequential operating income growth → upgrade toward Overweight/Buy; (2) a second consecutive quarter of margin compression toward 8-9% or hard evidence of Waymo/Cybercab share loss in Las Vegas → confirms avoid/Sell stance even on weakness; (3) RSI recovery above 45-50 with volume and MACD turning positive → tactical entry trigger for a small starter position.
+
+**Price Target**: not provided
+
+**Time Horizon**: 6-10 weeks (to Q4 2026/Q1 2027 earnings), then reassess
+
+<!-- ENTRY_END -->
+
+[2026-12-07 | VST | Hold | pending]
+
+DECISION:
+**Rating**: Hold
+
+**Executive Summary**: Stay flat with no new VST position ahead of the Dec. 10 ERCOT ruling; current cash ($9,423) remains in reserve rather than deployed at $129.21, a level sitting mid-range between the $125 hard-risk marker and $138/$149 resistance. If assigned exposure were already held, maintain it unchanged with a $125 stop. Revisit directionally only after ERCOT clarity and/or Q4 2026 earnings (Feb 2027) confirm whether profitability normalizes toward the bear's $700M-1B run-rate or holds near the bull's $2B+ pace—use a confirmed close above $155 to add, or a volume breakdown below $125 to avoid/exit.
+
+**Investment Thesis**: The three analysts each raised credible points, but none produced evidence strong enough to overturn the "balanced and unconfirmed" conclusion already reached by the research manager and trader. The Aggressive case rests on probability estimates (65% ERCOT approval, specific upside percentages) that the Neutral analyst correctly flagged as unvalidated point-estimates rather than evidence-grounded ranges, and its own data (273.8% sequential earnings growth, 178% FCF growth) is the same volatility the Conservative and Research Manager identify as a commodity-cycle artifact, not a re-rating signal — the Aggressive analyst never actually rebuts this, only reframes it as "capital efficiency." The Conservative case is directionally reasonable on leverage (3.37x debt/equity, 1.157 current ratio) and the insider-selling/CEO-token-buying divergence, but overreaches by treating the ERCOT outcome as a near-certain negative and by implying solvency risk that the Neutral analyst showed is likely overstated under a realistic earnings-normalization scenario ($3.2B annualized operating cash flow still comfortably services the debt load). The Neutral analyst's contribution is the most decisive: it demonstrates that ERCOT's Dec. 10 report is very unlikely to be a clean binary (regulators typically issue conditional/staged outcomes), which undercuts both the Aggressive 65%-bull and the Conservative 50%+-bear framings, and it shows that both sides' risk/reward tables are built on overconfident, unvalidated probabilities. Since neither side's directional conviction survives scrutiny, and the stock sits technically balanced (RSI 48, declining volume into the bounce, Bollinger mid-band) with a genuine unresolved catalyst and a mixed insider signal (13.8:1 sell/buy ratio that is suggestive but not dispositive), the evidence remains genuinely balanced rather than tilted. This is the textbook case for Hold, not a default compromise: committing to Buy/Overweight would require discounting the bear's legitimate volatility and leverage concerns, while Sell/Underweight would require discounting real contracted cash flows (Diamondback/Helix), a cheap forward multiple (13x), and the still-unresolved (not yet negative) regulatory catalyst. What would change this call: (1) a confirmed ERCOT outcome that explicitly expedites contracted AI data-center interconnects (trigger to add toward Overweight) versus one that caps/bans new connects (trigger to cut toward Underweight); (2) a volume-confirmed close below $125 corroborating the bear's cyclical-peak/credit-stress scenario (de-risk regardless of ERCOT); (3) a sustained hold above $155 confirming multiple expansion (bull case); (4) Q4 2026 earnings/FCF prints that show whether normalization lands near $700M-1B (bear) or holds near $2B+ (bull) run-rate.
+
+**Price Target**: not provided
+
+**Time Horizon**: Until Dec. 10 ERCOT decision and Q4 2026 earnings (~Feb 2027); re-evaluate at each catalyst
+
+<!-- ENTRY_END -->
+
+[2026-12-07 | AVGO | Hold | pending]
+
+DECISION:
+**Rating**: Hold
+
+**Executive Summary**: Maintain the current 1.682-unit AVGO position (avg. $343) unmodified through the Dec 9 earnings print; do not add or trim ahead of the catalyst. If options capacity exists, deploy a modest protective structure (e.g., a $310/$290 put spread costing ~$150-250, or a collar) using a portion of the $9,423 cash to cap tail-risk without sacrificing upside participation — this is a hedge, not a directional bet. Keep the $300-305 support zone as the hard review trigger: a sustained post-earnings break below it should prompt trimming regardless of headline results, while an AI-revenue beat with margins holding near 74-75%/48%+ should trigger an upgrade toward Overweight. Time horizon: re-evaluate within 72 hours of the print.
+
+**Investment Thesis**: None of the three analysts produced evidence strong enough to justify front-running the binary Dec 9 catalyst in either direction, and the Neutral Analyst's synthesis is the most evidence-grounded of the three — it correctly identifies that both the Aggressive and Conservative cases rest on assumptions the data doesn't fully support, rather than manufacturing false conviction.
+
+Why not Buy/Overweight: The Aggressive Analyst's strongest point — the 16.07x forward PE implying ~134% EPS growth consensus, plus 42.9% net margins and a 15.3% pullback from the 200 SMA — is real but, as the Neutral Analyst correctly notes, betting that consensus execution lands exactly on target is a risk amplifier, not a margin of safety. The technical "reversal" case is also overstated: the report itself puts "consolidation and bounce" at only 50% probability, the MACD histogram is barely positive (+0.13) with the MACD line still well below signal (-3.57 vs -3.70), and the stock is still below both the 50 SMA ($336.55) and 200 SMA ($366.29). The Nov 20 "capitulation low" was later breached, undermining the bullish technical narrative.
+
+Why not Underweight/Sell: The Conservative Analyst's core red flags — the 540:1 insider sell/buy ratio, OpenAI's revenue underperformance as a demand signal, and the risk that 2027 guidance disappoints even on a Q4 beat — are legitimate and under-rebutted by the bulls. But the Conservative case overreaches in its probability math (treating a 50/50 coin flip as having "negative expected value" after cherry-picked transaction-cost assumptions) and in asserting insider selling is disqualifying rather than merely cautionary, as the Neutral Analyst points out (heavy insider selling is also consistent with post-rally rebalancing near highs, not only with impending bad news).
+
+Deciding factor: The Neutral Analyst's identification of the specific dangerous scenario — a Q4 beat paired with softer 2027 guidance (30-35% probability) — is the most precise and actionable insight in the debate, and it argues for defined-risk hedging rather than a directional call. Because the technical signal is genuinely indecisive (50% base case per the report itself) and the fundamental/macro evidence cuts both ways (strong margins and FCF vs. insider selling and decelerating hyperscaler demand signals), there is no decisive edge to size into before the print.
+
+What would change this call: (1) Post-earnings AI revenue ≥$21.7B with gross/operating margins holding near 74-75%/48%+ → upgrade to Overweight, validating the structural AI-demand thesis. (2) Margin compression below ~73% gross/~45% operating even on in-line revenue, or AI revenue <$20B, or 2027 guidance signaling deceleration → downgrade to Underweight/Sell, validating the bear's cycle-peak-margin and demand-normalization concerns. (3) A sustained break below the $300-305 support cluster post-earnings → trim regardless of headline numbers, confirming the bear's "failed capitulation" technical read. (4) Any shift in insider filings toward buying near current levels → meaningfully strengthens the bull case and warrants reassessment upward.
+
+**Price Target**: not provided
+
+**Time Horizon**: not provided
+
+<!-- ENTRY_END -->
+
+[2026-12-07 | NBIS | Underweight | pending]
+
+DECISION:
+**Rating**: Underweight
+
+**Executive Summary**: No current NBIS position exists, so "Underweight" translates to: do not initiate a long here. If a position were held, trim to 40-50% of standard allocation; as a flat starting point, stay in cash/on the sidelines and only deploy capital on confirmed technical (close above $107 on volume) and fundamental (two consecutive quarters of FCF stabilization, or capex guidance clarity) triggers. Size any eventual entry small given beta of 1.66 and binary refinancing risk, with a hard stop/re-evaluation if price breaks below the $81.31 November low. Time horizon: reassess at Q4 2026 and Q1 2027 earnings.
+
+**Investment Thesis**: The decisive evidence is the quarter-over-quarter cash flow trajectory that all three analysts ultimately had to acknowledge: FCF deteriorated from -$214.9M (Q1) to -$3,411.3M (Q2) to -$7,573.4M (Q3), and operating cash flow itself turned negative (-$273M) in Q3 despite record revenue. The aggressive analyst's "operating leverage is coming" and "Amazon-in-2008" framing is directly contradicted by this data — the conservative and neutral analysts both correctly note that capital intensity doesn't shrink with growth here; it's funded by continuously rising debt ($10.9B YTD) and equity issuance, meaning leverage (debt/EBITDA in the high-teens to low-20s) doesn't mechanically improve even if EBITDA grows, because debt keeps growing in lockstep with capex. The neutral analyst's own math shows even a best-case EBITDA doubling still leaves leverage at 12-14x — still unsustainable for a company with negative operating cash flow.
+
+The insider selling debate (COO's $117.8M liquidation, CEO/CTO selling at $234-250 vs. a single $254k director buy at $154-170) is a 600:1 ratio that, per the conservative analyst's rebuttal, the aggressive side never adequately neutralizes — one small contrarian buy does not offset concentrated, large-scale selling by the executives closest to the business.
+
+On technicals, all three analysts converge on one key fact: price is below both the 50 SMA ($155.79) and 200 SMA ($179.84), MACD remains deeply negative (-15.46) despite one positive histogram tick, and RSI (39.8) is not even oversold — meaning further downside to $75-80 is plausible, not fringe. The neutral analyst's "decision zone, not capitulation or breakout zone" characterization is the most defensible technical read, and it argues against adding now.
+
+Where the bull case retains force — 571% revenue growth, 76% gross margins, Morgan Stanley's "wins in all three scenarios" framing, and the $9.50 vs $18.80/GPU-hr cost advantage — these are real structural positives that prevent this from being a full Sell/exit. They preserve optionality if the capex cycle proves merely cyclical rather than structurally impaired, which is why the call is Underweight (reduce/avoid-new-longs) rather than Sell-to-zero conviction against the business.
+
+Net: the bear/conservative case wins on concrete, current, quantifiable evidence (worsening FCF, negative operating cash flow, elevated and non-self-correcting leverage, heavy insider selling, broken technicals), while the bull case rests on a multi-year thesis requiring flawless execution through a refinancing window in a tightening environment. That asymmetry of evidence quality — current deterioration vs. future promise — justifies Underweight sizing.
+
+What would change this: (1) operating cash flow returning positive and sustaining for two consecutive quarters, (2) debt refinanced at stable-to-improving spreads (a credit-market vote of confidence), (3) concrete hyperscaler capex reacceleration (not analyst commentary), (4) a technical close above $107 on volume, and (5) a reversal of the insider selling pattern (cessation of selling plus net insider buying). Absent those, do not treat the positive MACD histogram tick alone as a reversal signal.
+
+**Price Target**: not provided
+
+**Time Horizon**: 12-18 months, with hard checkpoints at Q4 2026 and Q1 2027 earnings
+
+<!-- ENTRY_END -->
+
+[2026-12-07 | APLD | Underweight | pending]
+
+DECISION:
+**Rating**: Underweight
+
+**Executive Summary**: No current APLD position exists, so "Underweight" translates to: do not initiate a new position at the current price (~$13.18), and if a position were being built per the research plan's prior sizing, cap it at 40-50% of a standard allocation rather than full size. Given the account currently holds zero APLD shares and only $9,423.08 in cash alongside a concentrated AVGO holding, the prudent action is to stay out / avoid entry now, not add exposure to a second high-beta (5.57) infrastructure name with acute financing risk. Revisit only on confirmed technical reversal (MACD/signal crossover with volume, reclaim of ~$18 50-day SMA) or fundamental re-rating triggers (non-dilutive financing, backlog-to-revenue conversion evidence); use $11.49-$11.00 as the line below which any future entry thesis is invalidated.
+
+**Investment Thesis**: The bear/conservative case wins on specifics the bull never adequately rebuts: (1) -$4.28B TTM FCF against $2.95B cash implies a 4-6 month runway absent continuous capital-market access, and the company needs several billion more just for the Meta build-out — the aggressive analyst's "one positive OCF quarter" ($64M in Q3) is explicitly flagged by the conservative and neutral analysts as likely working-capital noise after 18 months of negative OCF, not a trend. (2) The $41B backlog is contracted obligation, not recognized/collectible revenue — 18-year hyperscaler leases carry renegotiation/upgrade rights, and Bloomberg Intelligence's 40% cut to 2027-2030 neocloud capex forecasts is a credible, unrebutted signal that the enabling capex environment is weakening. (3) Dilution math is the sharpest unaddressed risk: a multi-billion raise against a ~$1.4-4B market cap implies 3-4x dilution, which the bull's 2029 EBITDA/backlog valuation model never adjusts for — a target price is meaningless if share count triples getting there. (4) The synchronized -10% sector selloff (APLD, Oracle, CoreWeave, Nebius) on the OpenAI miss is better explained by the bear's capex-budget-linked-to-revenue mechanism than the bull's "idiosyncratic, already priced in" framing. (5) Insider activity (large prior sales at $33-38 vs. small recent buys at $12-13, sell/buy ratio 0.56x per fundamentals) reads more consistently as mean-reversion optics or regret-buying than high-conviction accumulation, as both conservative and neutral analysts note. (6) Technicals are genuinely mixed, not a confirmed bottom: MACD/signal lines remain deeply negative despite a histogram uptick, volume is contracting on bounces (ambiguous — could be exhaustion of selling or lack of institutional buying), and price sits only ~2% above the $11.24 Bollinger lower band, leaving thin cushion before a breakdown toward $8-10.
+
+What the bull case gets right and keeps this from being a Sell: the backlog scale and hyperscaler customer quality (Meta, 18-year terms) are real, insider buying is a mild non-negative, and the neutral analyst correctly notes the conservative analyst's 30%-probability bankruptcy-adjacent bear case ($4-8) may be overweighted versus a more probable "slower execution, modest dilution, sideways-to-down" base case. This caps conviction short of outright Sell/avoid-forever, but does not flip the balance to Buy or Hold given zero current exposure and better risk-adjusted uses of the $9,423.08 cash (including the existing AVGO anchor, which offers profitable, lower-leverage infrastructure exposure per the neutral analyst).
+
+What would change this call: (a) positive — evidence of backlog actually converting to recognized/collected revenue at pace, a non-dilutive or only modestly dilutive capital raise, reversal of the Bloomberg capex-cut thesis, confirmed MACD/signal crossover with volume and a reclaim of the ~$18 50-day SMA; (b) more negative — further capex forecast cuts, a dilutive mega-raise, covenant stress, a break below $11.49/$11.00 support opening the $6-10 bear scenario, or additional hyperscaler capex disappointments. Any new capital-raise terms are the key near-term data point to watch, since dilution math currently caps realistic upside even under a successful backlog-realization scenario.
+
+**Price Target**: not provided
+
+**Time Horizon**: 6-12 months, revisit at next financing event or Q4/Q1 earnings guidance
+
+<!-- ENTRY_END -->
+
+[2026-12-07 | HUT | Underweight | pending]
+
+DECISION:
+**Rating**: Underweight
+
+**Executive Summary**: No existing HUT position, so "Underweight" translates into either avoiding initiation or, if implemented via the trader's short mechanics, a small tactical short (~3% of portfolio) at 56.60 with a stop at 67.68, targeting 54.03 then 45.39. Given there is no long position to trim, the practical action is: do not initiate new long exposure now, and permit a modest short/hedge-sized bet against the stock into Q4 2026 earnings, with a hard stop above 67.68 and reassessment at the $45-50 support zone or on confirmed positive recurring OCF. Hold capital largely in cash/AVGO; revisit sizing upward only on evidence of positive OCF or customer disclosure.
+
+**Investment Thesis**: The decisive evidence is the cash-flow/accounting disconnect that neither the aggressive nor the neutral analyst can explain away: Q3 2026 posted -$5M operating cash flow and -$139M TTM OCF even as the company booked $318M operating income and $131M net income on only $71M revenue (448% margin) — a result the conservative and neutral analysts correctly flag as overwhelmingly non-cash/one-time (asset revaluation, American Bitcoin gain), not evidence the AI lease is cash-generative. The aggressive analyst never reconciles this gap; he repeatedly substitutes the income statement for the cash flow statement, which is the exact analytical error the neutral analyst calls out independently. That convergence across two of the three analysts on the same core flaw is the strongest signal in the debate.
+
+Supporting the bearish tilt: (1) financing dependency — $7.542B of external financing funded $3.871B of Q3 capex, a 1.94x ratio the neutral analyst highlights as capital-raising desperation rather than moat economics; (2) leverage mismatch — 3.97x debt/equity with no investment-grade rating and negative OCF is not comparable to investment-grade tower REITs with 60-75% OCF margins, a comparison both conservative and neutral analysts reject; (3) single, undisclosed customer at 60-70% of revenue is concentration risk, not moat, since triple-net structuring shifts opex but not counterparty/utilization risk; (4) insider selling clustered at $100-120 with zero buying at today's $56.60 is inconsistent with the "generational opportunity" bull narrative — if insiders believed in dramatic undervaluation now, open-market buying would be the rational, low-cost signal, and it's absent; (5) technicals are genuinely mixed, not bullish-confirmed: MACD histogram is positive but MACD/MACDS lines remain deeply negative (-1.33/-2.99), which the conservative and neutral analysts correctly characterize as "decelerating downside," not a confirmed reversal, and price has already failed twice at the 50 SMA (67.99→56.60).
+
+Where the bull case has genuine merit — a real, contracted $7.2B/18-year lease, structural AI infrastructure demand, and a legitimate (not zero-value) asset base — argues against a Sell/full-avoidance stance. The neutral analyst's framing of this as a binary, catalyst-dependent stock awaiting Q4/Q1 earnings confirmation is persuasive and is incorporated into the sizing: this is not a high-conviction Sell, it's an Underweight — modest negative exposure or simply standing aside, sized small (≤3%) given the real optionality, with a defined catalyst (Q4 2026/Q1 2027 earnings) and defined invalidation level (stop above 67.68, or confirmed OCF turning positive $75-150M+ independent of one-time gains, or customer/counterparty disclosure).
+
+What would change this call: (a) Q4/Q1 operating cash flow turning solidly positive on a recurring basis, not via asset revaluation; (b) explicit disclosure of the AI lease counterparty's creditworthiness and margin structure; (c) insider buying at or near current prices; (d) a credible capex-end-date/guidance showing the cash burn has a horizon. Any of these would justify revisiting toward Hold or constructive re-entry in the $45-50 zone the bear case identifies as fair value.
+
+**Price Target**: 50.0
+
+**Time Horizon**: 1-3 months (into Q4 2026 / Q1 2027 earnings catalyst)
+
+<!-- ENTRY_END -->
+
+[2026-12-07 | MSTR | Sell | pending]
+
+DECISION:
+**Rating**: Sell
+
+**Executive Summary**: No MSTR position currently exists, so "Underweight" from the research plan translates operationally into avoid/do-not-initiate rather than trimming an existing holding — effectively a Sell/avoid stance on new capital deployment. Do not commit any of the $9,423.08 cash to MSTR at $65; the earnings-quality gap, opaque collateral/covenant structure, and total insider silence at crisis prices outweigh the oversold RSI and Bollinger-band setup. Revisit only on concrete triggers: durable positive operating cash flow decoupled from BTC marks, insider buying at/near current prices, confirmed absence of covenant stress, or a technical trend reversal (MACD bullish cross, price reclaiming the 50-day average).
+
+**Investment Thesis**: The bear case wins on the three factors that actually determine whether the "discount to BTC intrinsic value" is real or illusory: (1) Earnings quality — $19.5B net income vs. $14M operating cash flow (a ~0.07% conversion rate, or per the Conservative Analyst a 1,393x gap) means the reported profit is not fundable; the Aggressive Analyst never rebuts this math, only relabels it "optionality." (2) Balance-sheet fragility — over half of assets are a single volatile asset with no disclosed covenant/haircut schedule; the 0.10x debt/equity ratio is calculated on BTC-marked equity that can compress non-linearly under forced-markdown dynamics, and the 500-BTC purchase was funded via financing activities, confirming dependence on open capital markets precisely when FCF is -$3.2B annually against $2.5B cash (under one year of runway absent fresh financing). (3) Insider conviction — CEO/CFO/directors sold systematically through 2025 and into 2026 weakness, and critically, there has been zero insider buying at the current ~$65 crisis price. If management believed the stock were a 50%+ discount to intrinsic value, insider buying at $65 is the first signal we'd expect; its total absence is a meaningful negative data point that both the Conservative and Neutral analysts independently flag and the Aggressive analyst cannot explain away.
+
+Countervailing bull points are acknowledged but not decisive: the quantum-computing tail risk is low-probability (4%) and institutional remediation is underway, so that specific fear is not the reason for caution; technicals show RSI at extreme oversold (25.71) and tight Bollinger compression that could support a relief bounce. But MACD remains firmly negative (-16, below signal line) with no bullish crossover, price is -49.6% below the 200-day SMA with a confirmed death cross, and per the technical evidence provided, oversold RSI without bullish divergence is not a confirmed reversal signal — it's consistent with continued capitulation. The Neutral Analyst's hedged-partial-position idea is a reasonable middle path in the abstract, but given there is no existing position to manage and risk exposure is already concentrated (AVGO holding plus limited cash), initiating new leveraged BTC-proxy exposure into an unresolved leverage/earnings-quality overhang is not justified by the current record.
+
+What would change this call: durable operating cash flow turning positive independent of BTC mark-to-market swings; disclosed debt covenant terms showing resilience to BTC haircuts; visible insider buying (especially CEO/CFO) at or near current prices; or a technical reversal confirmed by MACD turning positive and price reclaiming the 50-day moving average. Absent those, avoid new entries and do not deploy cash into MSTR at current levels.
+
+**Price Target**: not provided
+
+**Time Horizon**: 0-3 months (re-evaluate at next earnings/covenant disclosure)
+
+<!-- ENTRY_END -->
+
+[2026-12-07 | IREN | Underweight | pending]
+
+DECISION:
+**Rating**: Underweight
+
+**Executive Summary**: No current IREN position exists, so "Underweight" translates to: avoid initiating a standard-size long and, if any tactical exposure is taken, keep it small and opportunistic rather than core. Do not deploy fresh cash into a full-size position given the unresolved ~$6B funding gap and -$1.6B quarterly FCF burn; if tactically trading the oversold bounce, size any long at no more than 2-3% of portfolio (consistent with the trader's and neutral analyst's sizing), with entries scaled on strength toward the $15.50-16.00 prior breakdown/failed-recovery zone and a tight stop near $16.50, not at the lows. Treat the next 1-2 quarters' earnings and any financing announcement as the binary catalyst: a non-dilutive raise, disclosed prepayment/deferred-revenue terms, or backlog-to-cash conversion evidence would justify moving to Hold/Overweight; a dilutive raise priced at a material discount (bear's $10-12 scenario) or double-digit coupon debt confirms further downside ($8-10 target) and argues for staying out entirely. Given AVGO is the only other holding and cash is limited (~$9,423), capital preservation takes priority over chasing this name pre-catalyst.
+
+**Investment Thesis**: The bear/conservative case wins the decisive argument: the Q3 math showing $529M operating cash flow against $2.1B capex (netting to roughly -$1.6B quarterly free cash flow) is a concrete, sourced figure that directly undercuts the bull's "OCF is turning positive" framing — at that burn rate the $3.5B cash balance covers closer to 2 quarters than 2 years. The conservative analyst's point that neocloud debt is pricing at ~18% versus 5% Treasuries, and that CoreWeave (a comparable-scale peer) chose dilutive equity over debt at those rates, is hard evidence that IREN's financing paths (asset-backed lending, prepayments, JVs) are unevidenced in this debate — no term sheets, no disclosed deferred revenue, no JV announcements. The bull's four financing options remain hypothetical. Insider behavior reinforces the bearish read: CEOs sold ~$33M of stock at $33.13 (more than double today's price) in September 2025, a decision made with the same backlog visibility the bull cites today, and the subsequent $256M in equity grants at depressed prices looks more like compensation substitution amid cash constraints than a confidence signal — the aggressive analyst's rebuttal ("why accept new equity if insolvent?") doesn't actually answer why insiders sold at the top rather than holding through the growth story.
+
+The neutral analyst's contribution is useful in tempering both extremes: bankruptcy probability is likely overstated by the conservative analyst's 35-40% figure (the $20.6B asset base and $20.3B backlog provide some margin against a straight-to-zero outcome), but the neutral's own base case still requires IREN to access capital at "reasonable-ish" terms with only ~50-55% probability — meaning even the most balanced read assigns a coin-flip or worse to the near-term financing outcome. That is not a foundation for standard-weight exposure in an unprofitable, -72.9% operating margin, 4.4x-market-volatility name trading on a severe technical downtrend (51.8% off highs, bearish MA alignment, MACD still negative per the trader's technical read).
+
+Where the bull/aggressive case has merit — the $20.3B backlog is real contracted demand, not speculative; the bifurcation argument (hyperscalers capacity-constrained, neoclouds capturing overflow) is logically sound; and RSI near oversold with contracting volatility supports tactical bounce potential — these arguments justify not treating this as a zero and support optionality, but they do not bridge the funding gap with hard evidence, which is the dominant near-term risk factor for a stock already down more than half.
+
+Net call: Underweight / avoid-standard-exposure, consistent with the research manager's and trader's conclusions. What would change this: (1) a confirmed non-dilutive financing event, disclosed deferred-revenue/prepayment terms, or hard evidence of backlog-to-cash conversion — any of these would support upgrading toward Hold/Overweight; (2) conversely, a confirmed dilutive raise priced materially below current levels, disclosed backlog cancellations, or operating margin failing to improve toward breakeven over the next two quarters would confirm the bear case and argue for continuing to avoid the name entirely rather than engaging even tactically.
+
+**Price Target**: 12.0
+
+**Time Horizon**: 1-2 quarters (reassess at next earnings/financing catalyst)
+
+<!-- ENTRY_END -->
+
+[2026-12-07 | WULF | Sell | pending]
+
+DECISION:
+**Rating**: Sell
+
+**Executive Summary**: No current WULF position exists, so "Sell" here means avoid initiating new exposure and treat this as a pass/underweight-equivalent stance rather than a liquidation. With $9,423 in cash and an existing AVGO holding, do not deploy capital into WULF at current levels; if a position existed, the correct action would be to cut 40-50% immediately and hold the remainder only as a small, clearly-risk-defined stub. Key levels: support at $9.90 (break confirms downside to $8.50-$9.00), resistance at $11.56/$12.46 (50-SMA) which would need to be reclaimed on volume before any re-entry is considered. Re-evaluate only after the next 1-2 quarterly prints show lease revenue actually appearing, gross margin recovering off the 16% trough, and/or genuine CEO (not just director-level) insider buying — absent that, stay out for the next 2-3 months.
+
+**Investment Thesis**: The decisive evidence is present-tense and balance-sheet based, not projection-based, and it comes from the Research Manager's synthesis and the Conservative analyst's rebuttals, which held up better under cross-examination than the Aggressive analyst's narrative. Specifically: TTM FCF of roughly -$2.7B against $1.6B cash implies under 8 months of runway even before the $5B bond closes; current ratio below 1.0; gross margin compressed to 16% instead of expanding, which directly contradicts the bull's "transition noise" framing; Q3 CapEx/revenue near 30x against only $76M/quarter of actual mining revenue; and a debt-to-equity load that will worsen materially once $5B in high-yield bonds layers onto a $7.3B liability base against $8.2B assets, adding an estimated ~$400M/year in interest service that operating cash flow cannot currently cover.
+
+The Aggressive analyst's two anchor points collapse under scrutiny: the Google guarantee on Anthropic's rent is explicitly conditional on Anthropic reaching investment-grade status, which the Conservative analyst correctly reframes as evidence lenders required a backstop precisely because Anthropic's standalone credit isn't sufficient — a distress signal, not a vote of confidence. The AWS/Meta buildout analogy fails because those were funded by already-profitable, diversified parents, whereas WULF is a single-tenant-dependent, cash-negative standalone issuer; the Neutral analyst's probability-weighting exercise still assigns a non-trivial 25-40% chance to disappointing/distress scenarios even in its more balanced framing, which is too much tail risk to initiate a position against.
+
+Insider behavior reinforces caution: $23M of CEO selling concentrated at the 2026 peak ($24-27) with zero buyback through a 60% decline to $10.60 is a stronger signal than one $90K director purchase can offset — the Conservative analyst's point that a CEO who believed in the multi-year inflection story would be accumulating on weakness, not distributing at highs, is not rebutted convincingly by the Aggressive case's "tax diversification" framing. Technically, the Trader's read of an intact downtrend (price below all three moving averages, confirmed death cross, 50-SMA 29.6% below 200-SMA) with only a lagging, price-unconfirmed MACD histogram uptick is the correct interpretation per the Conservative and Neutral analysts — a histogram inflection without price confirmation in a 33.5% decline is consolidation-before-breakdown risk, not a floor.
+
+Since there is no existing position, "Sell" translates to: do not buy, do not treat the Aggressive analyst's reversal thesis as actionable until confirmed, and apply the Research Manager's own checkpoint framework before any entry. This would change to Hold/Overweight if the $5B bond closes at a reasonable (sub-8%) coupon, Q4/Q1 earnings show lease revenue materializing with gross margin recovery off the 16% trough, and/or CEO-level insider buying reverses the current pattern — none of which has occurred yet. Until then, the weight of concrete liquidity, margin, concentration, and insider evidence dominates the unconfirmed 2028 revenue/margin projection that underpins the bull case.
+
+**Price Target**: not provided
+
+**Time Horizon**: 0-3 months (reassess at next 1-2 quarterly reports)
+
+<!-- ENTRY_END -->
+
+[2026-12-07 | CRCL | Underweight | pending]
+
+DECISION:
+**Rating**: Underweight
+
+**Executive Summary**: No current CRCL position exists, so this is a decision about whether/how to initiate exposure, not an exit. Given the Research Manager's Underweight plan and a risk debate that leans bearish but not conclusively so, the correct action is to avoid initiating a full-size position now and, if entering at all, do so only in a small, clearly-bounded starting stake (well below standard allocation) sized to the bear case's dominance while respecting the conservative/neutral analysts' valid point that no confirmed breakdown has occurred below the Bollinger lower band. Do not chase the stock into the $55-60 area on the Dec 21 ICE catalyst; that zone is for trimming/avoiding, not buying. Use $38-39 as the hard risk level — a decisive close below it on rising volume confirms the bear thesis and argues against any exposure at all, while Q4 earnings disclosure on the Q3 109% margin anomaly is the key event that could justify moving toward Hold/neutral sizing.
+
+**Investment Thesis**: The debate's decisive fact is the unexplained 109% net margin in Q3 2026 ($226M net income on $207M revenue) — the aggressive and neutral analysts agree this requires real clarity that doesn't yet exist, and the bull/conservative side never produced a mechanism beyond speculative reserve-income or accounting-adjustment explanations. Layered on top: insider selling (Allaire and others) never paused across the full decline from $110 to $45, which the neutral analyst correctly notes is at minimum a cautious signal even if partly mechanical via 10b5-1 plans, with zero offsetting buys. Technically, price sits 46.5% below the 200 SMA, RSI has been pinned under 35 for three-plus weeks, and the one prior positive-MACD-histogram signal (early November) was followed by a further ~30% decline — a concrete, falsifiable precedent that undercuts the current weak positive histogram (+0.197) as a reversal signal. The conservative and neutral analysts make fair points that sustained oversold readings can precede bottoms, that the Dec 21 ICE/CFTC USDC-margin catalyst is a real (if modest) institutional validation, and that selling before any confirmation risks missing a reversal — but these are probabilistic hopes, not evidence that overturns the margin-anomaly and insider-selling facts. The neutral analyst's proposed 60% sizing and the Research Manager's 40-50% sizing both implicitly concede the bear case is stronger; the dispute is only about degree. Since there is no existing position, the equivalent action is to stay out or take only a token starting position (toward the lower end of the debated sizing range), not to build toward standard allocation. What would change this call: (1) Q4 2026 earnings management credibly explaining the margin anomaly with recurring, non-reserve-dependent drivers and revenue sustaining well above the ~$40-60M/quarter Q1/Q2 2026 run-rate — this would support moving to Hold/neutral; (2) a confirmed technical reversal (close above the 10 EMA/50 SMA, RSI reclaiming >40-45, rising volume on up days) rather than a repeat of the failed November MACD signal; (3) insiders pausing or reversing sales. Conversely, a decisive close below the ~$38-39 Bollinger lower band on rising volume would confirm the bear case fully and rule out any entry.
+
+**Price Target**: 55.0
+
+**Time Horizon**: 1-3 months, reassess at Q4 2026 earnings
+
+<!-- ENTRY_END -->
+
+[2026-12-07 | ONDS | Hold | pending]
+
+DECISION:
+**Rating**: Hold
+
+**Executive Summary**: No position currently exists in ONDS, so "Hold" here means stay flat/avoid entry rather than maintain exposure. Do not deploy the $9,423 cash into ONDS now, and do not short it either — the risk analysts converge on the view that both directional bets carry poor risk/reward at current prices given a 3.186 beta and an information vacuum. Wait for the next hard data checkpoint (Q4/FY2026 earnings, Feb 2027) that clarifies backlog conversion rates and the size/terms of the near-certain capital raise before committing capital in either direction. If forced to size an existing position (which does not exist today), the Research Manager's Underweight/trim framework is the right risk-reduction posture, but as a fresh entry decision the stronger call is to stay out, not to short.
+
+**Investment Thesis**: The debate produced three distinct conclusions — Aggressive (buy the capitulation), Conservative (avoid/sell any exposure), and Neutral (stay flat pending catalyst) — and the Neutral Analyst's framing is the most evidence-disciplined of the three once scrutinized line by line.
+
+Why not Buy/Overweight (Aggressive case rejected): The bull thesis depends on a chain of unproven assumptions — 50% operating margins within 18 months with zero historical precedent (current gross margin is 21.6%, operating margin -107%), a MACD histogram tick that has not produced an actual MACD/signal-line crossover, and a reframing of insider selling as "tax hedging" that both the Conservative and Neutral analysts independently dismantled by pointing out insiders sold into capitulation at $4.08 and never bought at any lower level — the single data point that would have corroborated the bull case. The $971M raised does not validate the cash-burn trajectory; it merely delayed the reckoning, and operating cash flow deteriorated 1,069% YoY (-$26M to -$278M) even after that raise, which is the opposite of the "normalizing" story the bull needs.
+
+Why not Sell/Underweight as a fresh-entry call (Conservative case partially rejected): The Conservative Analyst's downside case is well-supported on cash runway (~11 months) and dilution risk, but the Neutral Analyst correctly noted the 85% execution-failure probability embedded in that framework is too binary — it treats the $835M backlog as effectively worthless despite it being real contracted, booked revenue in a non-cyclically-depressed defense market. Since there is no current ONDS position, "Sell" is not an actionable instruction (nothing to exit), and initiating a short is explicitly discouraged by all three analysts given the asymmetric squeeze risk on a high-beta name with a real backlog.
+
+Why Hold/flat wins: The Neutral Analyst's reconciliation — assigning realistic weight to backlog-failure (55%), backlog-conversion/software-inflection (35%), and bankruptcy/forced-sale (10%) scenarios — produces a highly volatile but not clearly negative expected value, meaning the setup is genuinely bifurcated rather than decisively bearish or bullish. Technically, neither side has confirmation: RSI at 37 is depressed but hasn't reversed, MACD line remains below signal line, and volume is declining on the recent bounce (undercutting the Aggressive reversal thesis) while price has not broken the $3.76 support on volume (undercutting the urgency of the Conservative sell-now thesis). This is a "wait for clarity" setup, not a "sell into weakness" or "buy the capitulation" setup.
+
+What would change this call: (1) A dilutive capital raise >$400M or guidance showing <30% backlog conversion would flip this decisively to Sell/avoid entirely; (2) a capital raise <$200M combined with sequential improvement in operating cash flow and >40% backlog conversion guidance would justify upgrading toward Buy/Overweight; (3) absent either signal, the Feb 2027 Q4 earnings print is the explicit checkpoint to revisit. Until then, capital is better held in cash or existing positions (AVGO) rather than deployed into a 3.186-beta name with a cash-runway countdown and no confirmed technical or fundamental inflection.
+
+**Price Target**: not provided
+
+**Time Horizon**: Until Q4/FY2026 earnings (~February 2027), then reassess
+
+<!-- ENTRY_END -->
+
+[2026-12-07 | KEEL | Sell | pending]
+
+DECISION:
+**Rating**: Sell
+
+**Executive Summary**: No current KEEL position exists, so "Sell" here means avoid initiating long exposure and, for any tactical trading mandate, express the view via a small, disciplined short into relief rallies rather than chasing the stock lower. Do not enter new money at current levels ($1.35); if a short is pursued, scale in only on bounces toward $1.54-$1.70, cap sizing at 1-2% of portfolio (below the trader's original 2-3% given the Neutral analyst's valid asymmetry concerns), and use a hard stop at $1.70 to cap loss from an M&A/catalyst gap. Time horizon is tactical (weeks to one quarter), with a hard review at Q4/Q1 earnings for gross margin trend, cash burn, and any PPA/LOI announcement that would immediately invalidate the thesis.
+
+**Investment Thesis**: The bear case wins on verifiable fundamentals that all three analysts ultimately conceded: negative 49.6% gross margin in both reported quarters, revenue down from $37M to $28M sequentially, total liabilities ballooning from $52M to $1.1B while equity eroded 51% in nine months, debt-to-equity of 3.78x against negative EBITDA, and a 2.2 GW pipeline with zero announced PPAs or LOIs. Even the Conservative analyst's generous reframing of cash burn (~$212M annualized operating cash burn rather than the $426M net loss) still implies a finite runway against a business with no path to positive unit economics. Technicals corroborate: price under all major moving averages, RSI oversold without reversal, negative MACD, and volume patterns consistent with distribution rather than accumulation.
+
+The debate's real value-add was narrowing *how* to size the bearish view, not whether to hold it. The Conservative analyst's M&A/liquidation-value counter-thesis was directly and convincingly rebutted by the Neutral analyst: strategic acquirers target companies with proven, contracted capability, not speculative uncontracted pipelines — and the absence of any announced deals (while peers like Hut 8/Cipher close contracts) is itself evidence KEEL lacks the competitive differentiation needed to attract a premium acquirer. That undercuts the Conservative case's central "avoid any position" argument. Insider buying remains genuinely ambiguous — smaller dollar amounts at progressively lower prices is as consistent with a drawn-out confidence-salvage narrative as with real conviction, and the Neutral analyst's reading (insiders may believe in $2-3 fair value, not a $5+ re-rate) argues against both extreme bull and extreme bear framings, but does not overturn the weight of the balance-sheet and margin evidence.
+
+Where the debate changes the Research Manager's original full-conviction short into a more calibrated one is on risk/reward symmetry: the Neutral analyst correctly showed that the proposed $1.70 stop against a plausible M&A-driven spike to $2.00-2.50 makes a 2-3% position imprudent, and that already-realized 60% drawdown means much of the repricing has occurred, reducing the probability of a smooth, large incremental move versus a volatile, catalyst-driven outcome in either direction. This argues for keeping the bearish stance but sizing it down (1-2% max, scaled into bounces, not chased at the lows) rather than treating it as a high-conviction, large short.
+
+What would change this call: a signed PPA/LOI with a named counterparty, positive revenue/margin guidance revision, two consecutive quarters of improving (even if still negative) gross margin, or a disclosed M&A/strategic-investor term sheet. Absent these, the combination of broken unit economics, an unfunded pipeline, and a disintegrating balance sheet keeps the risk skewed to the downside and argues against any new long exposure.
+
+**Price Target**: 1.0
+
+**Time Horizon**: 4-10 weeks tactical, revisit at next earnings
+
+<!-- ENTRY_END -->
+
