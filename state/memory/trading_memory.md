@@ -1144,7 +1144,7 @@ The 5-day return of -11.9% with -8.6% alpha versus SPY confirms the directional 
 
 <!-- ENTRY_END -->
 
-[2026-12-07 | AMZN | Hold | pending]
+[2026-12-07 | AMZN | Hold | -3.3% | +1.6% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Hold
@@ -1163,9 +1163,12 @@ Because there is no existing AMZN position, "Hold" here means staying in cash ra
 
 **Time Horizon**: 2-3 months (through Q4 2026 earnings/AWS guidance in late January 2027)
 
+REFLECTION:
+AMZN declined 3.3% over the 5-day window but outperformed SPY by 1.6% alpha, suggesting the market was selling indiscriminately and the hold call avoided a worse drawdown than the broader index—the window is too short to validate the Q4 earnings thesis, which remains entirely unresolved. The relative outperformance undercuts none of the core concerns (FCF deterioration, capex scaling, insider selling, AWS acceleration unproven) and validates the decision to remain in cash rather than force capital into an unresolved binary catalyst ahead of late-January guidance. Going forward, when a thesis hinges on a single binary event more than 2 months away and the technical picture offers no reversal confirmation, default to waiting for either the catalyst itself or a clear directional break with volume—the cost of staying liquid is lower than the risk of timing into ambiguity.
+
 <!-- ENTRY_END -->
 
-[2026-12-07 | UBER | Hold | pending]
+[2026-12-07 | UBER | Hold | -7.6% | -2.7% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Hold
@@ -1186,9 +1189,12 @@ What would change this call: (1) Q4/Q1 earnings showing margin recovery above ~1
 
 **Time Horizon**: 6-10 weeks (to Q4 2026/Q1 2027 earnings), then reassess
 
+REFLECTION:
+The 5-day return of -7.6% with -2.7% alpha against SPY confirms the directional call was correct to avoid initiation, though the window is too short to validate the earnings-revision thesis or test the margin-recovery re-underwrite scenario that underpins the 6-10 week hold. The sharp decline validates the Conservative analyst's concern about downside risk in a miss case but does not yet prove whether the EPS haircut from $4.40 to $3.60-3.90 is priced in or remains ahead. Going forward, treat two independent convergent EPS recalculations as a veto on bull-case positioning until the next earnings print confirms or refutes the margin compression; a sizing decision based on conflicting analyst models should require proof of resolution in actual reported numbers, not just more debate.
+
 <!-- ENTRY_END -->
 
-[2026-12-07 | VST | Hold | pending]
+[2026-12-07 | VST | Hold | -1.2% | +3.7% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Hold
@@ -1201,9 +1207,12 @@ DECISION:
 
 **Time Horizon**: Until Dec. 10 ERCOT decision and Q4 2026 earnings (~Feb 2027); re-evaluate at each catalyst
 
+REFLECTION:
+The stock returned -1.2% but alpha'd SPY by +3.7% over five days, suggesting relative strength in a down market—too brief a window to validate the directional thesis, which hinged on a December 10 ERCOT ruling still ahead. This period undercuts neither the bull's leverage concerns nor the bear's binary-outcome framing, since the catalyst remained pending and the stock's technical resilience (Bollinger mid-band, RSI 48) persisted through the drawdown. The Hold call's core logic—that unresolved regulatory risk paired with genuine contracted cash flows warranted reserve, not conviction—remains intact; the outperformance actually validates the thesis that VST has downside support while the catalyst remains unpriced. For the next catalyst-dependent Hold, require the catalyst window to close (decisional clarity, not 5-day noise) before re-rating conviction, and treat relative outperformance during uncertainty as confirmation of balanced technicals, not early validation of directional risk/reward.
+
 <!-- ENTRY_END -->
 
-[2026-12-07 | AVGO | Hold | pending]
+[2026-12-07 | AVGO | Hold | +12.1% | +17.1% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Hold
@@ -1224,9 +1233,12 @@ What would change this call: (1) Post-earnings AI revenue ≥$21.7B with gross/o
 
 **Time Horizon**: not provided
 
+REFLECTION:
+The +12.1% return with +17.1% alpha versus SPY strongly validates the directional bullish bias embedded in the hold thesis, though five days is too narrow a window to judge whether the Dec 9 earnings catalyst itself drove the move or whether broader market technicals did. The outperformance supports the Bull Analyst's claim that the $300–305 support and sub-50-SMA positioning created asymmetric upside, undercutting the Conservative case that technical weakness signaled capitulation failure. The lesson for the next similar analysis: when technicals are genuinely indecisive (50/50 per the report), a catalyst hold with defined hedging is vindicated only if the stock rebounds *before* the catalyst fires—not after—which suggests the hedge was unnecessary and larger sizing would have captured more alpha. For future earnings holds, establish a clear pre-catalyst checkpoint (day 2–3) to measure whether the thesis is proving self-fulfilling via momentum alone versus catalyst-driven repricing.
+
 <!-- ENTRY_END -->
 
-[2026-12-07 | NBIS | Underweight | pending]
+[2026-12-07 | NBIS | Underweight | -7.5% | -2.6% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Underweight
@@ -1249,9 +1261,12 @@ What would change this: (1) operating cash flow returning positive and sustainin
 
 **Time Horizon**: 12-18 months, with hard checkpoints at Q4 2026 and Q1 2027 earnings
 
+REFLECTION:
+The 5-day return of -7.5% with -2.6% alpha against SPY provides minimal directional signal given the compressed window; the thesis required multi-quarter FCF stabilization and credit-market validation to overturn the underweight call, neither of which can be confirmed in five days. The decline is consistent with the technicals (price below both moving averages, MACD deeply negative, no oversold RSI) and insider selling pattern that anchored the bearish case, but this short window cannot test whether the structural FCF deterioration and leverage dynamics that drove the core thesis continue to worsen or begin stabilizing. Going forward, distinguish between tactical noise within a thesis window and evidence that invalidates the thesis itself; a one-week drawdown on a 12-18 month thesis with binary refinancing risk should trigger a checkpoint on the specific triggers (Q4/Q1 FCF, credit spreads, capex acceleration, insider reversal) rather than repricing conviction in the original reasoning.
+
 <!-- ENTRY_END -->
 
-[2026-12-07 | APLD | Underweight | pending]
+[2026-12-07 | APLD | Underweight | -19.7% | -14.8% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Underweight
@@ -1268,9 +1283,12 @@ What would change this call: (a) positive — evidence of backlog actually conve
 
 **Time Horizon**: 6-12 months, revisit at next financing event or Q4/Q1 earnings guidance
 
+REFLECTION:
+The -19.7% loss with -14.8% alpha versus SPY decisively vindicated the underweight call within this five-day window, though the horizon is too compressed to validate the full six-to-twelve month thesis around backlog conversion and dilution dynamics. The sharp selloff aligns with the investment thesis's core concern: the synchronized sector capitulation on the OpenAI capex miss signals that analyst skepticism over the enabling capex environment and revenue realization risk was structurally sound, not priced in as claimed. Going forward, when a concentrated bet rests on working-capital reversals or capex-environment inflection, monitor the first 5–10 trading days for correlated sector moves as an early real-time signal of whether the thesis's foundational assumptions are holding; sustained sector weakness is a higher-conviction red flag than price action alone.
+
 <!-- ENTRY_END -->
 
-[2026-12-07 | HUT | Underweight | pending]
+[2026-12-07 | HUT | Underweight | -4.1% | +0.8% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Underweight
@@ -1289,9 +1307,12 @@ What would change this call: (a) Q4/Q1 operating cash flow turning solidly posit
 
 **Time Horizon**: 1-3 months (into Q4 2026 / Q1 2027 earnings catalyst)
 
+REFLECTION:
+The 5-day return of -4.1% with +0.8% alpha versus SPY is consistent with the underweight call but provides insufficient evidence to validate or refute the thesis; the window is too narrow to assess the multi-month earnings catalyst. This short timeframe undercuts none of the core thesis — the cash flow/accounting disconnect, financing dependency, and insider selling behavior — which were structured to resolve over Q4 2026 and Q1 2027 earnings, not five trading days. The lesson: when a thesis is catalyst-driven over 1-3 months, resist interpreting weekly noise as validation; instead, use early weakness to assess whether the entry thesis (valuation, capital structure risk, disclosure gaps) has actually changed or merely rotated through normal volatility — here it appears the latter.
+
 <!-- ENTRY_END -->
 
-[2026-12-07 | MSTR | Sell | pending]
+[2026-12-07 | MSTR | Sell | -11.9% | -6.9% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Sell
@@ -1308,9 +1329,12 @@ What would change this call: durable operating cash flow turning positive indepe
 
 **Time Horizon**: 0-3 months (re-evaluate at next earnings/covenant disclosure)
 
+REFLECTION:
+The 5-day return of -11.9% with -6.9% alpha versus SPY confirms the directional bearish call, though five days is too short to validate the full thesis around cash flow sustainability, covenant stress, or insider intent. The sharp underperformance supports the core argument that the oversold technical setup and RSI extreme were not sufficient to reverse the fundamental problems—the lack of MACD bullish cross and price still far below the 50-day average held the downside intact despite tactical bounce opportunity. The decision to avoid deployment proved correct on timing, but this window does not yet test whether the durable operating cash flow or insider buying triggers for reversal will materialize. Going forward, treat technical extremes as necessary but not sufficient conditions for reversal; always cross-check with momentum indicators (MACD, moving average position) and require at least one fundamental catalyst before overriding a leverage/earnings-quality thesis, especially when insider silence at crisis prices is the loudest signal in the room.
+
 <!-- ENTRY_END -->
 
-[2026-12-07 | IREN | Underweight | pending]
+[2026-12-07 | IREN | Underweight | -11.3% | -6.4% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Underweight
@@ -1329,9 +1353,12 @@ Net call: Underweight / avoid-standard-exposure, consistent with the research ma
 
 **Time Horizon**: 1-2 quarters (reassess at next earnings/financing catalyst)
 
+REFLECTION:
+The 5-day return of -11.3% with -6.4% alpha versus SPY shows the bearish directional call was correct in the immediate window, though five days is too short to validate the multi-quarter funding thesis. This underperformance undercuts the bull's framing that the $20.3B backlog and hyperscaler demand dynamics would support near-term recovery, and reinforces the conservative case that financing uncertainty dominates the narrative. Going forward, when assessing unprofitable names with concrete funding gaps, weight actual capital-raise term sheets and insider behavior (like September insider sales at $33+) more heavily than backlog visibility alone, since contracted revenue means nothing if the company cannot finance operations to deliver it.
+
 <!-- ENTRY_END -->
 
-[2026-12-07 | WULF | Sell | pending]
+[2026-12-07 | WULF | Sell | -12.8% | -7.8% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Sell
@@ -1350,9 +1377,12 @@ Since there is no existing position, "Sell" translates to: do not buy, do not tr
 
 **Time Horizon**: 0-3 months (reassess at next 1-2 quarterly reports)
 
+REFLECTION:
+The -12.8% raw return and -7.8% alpha underperformance over five days vindicated the sell thesis directionally, though this window is too compressed to validate the multi-quarter liquidity runway and margin-recovery checkpoints that anchored the original decision. The collapse confirms the downtrend and insider selling pattern were genuine warning signals rather than near-term noise, undercutting the Aggressive analyst's reversion narrative decisively. The lesson for future similar analyses: when a bull case depends on an inflection (margin recovery, revenue materialization, or credit-market validation) that hasn't yet appeared in the data, and insider behavior contradicts it at the same moment, treat the absence of that confirmation as evidence in real time rather than waiting for a fuller sample—the -7.8% alpha in just five days shows the market had already priced in distress risk that spreadsheet reversions had not.
+
 <!-- ENTRY_END -->
 
-[2026-12-07 | CRCL | Underweight | pending]
+[2026-12-07 | CRCL | Underweight | -12.2% | -7.2% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Underweight
@@ -1365,9 +1395,12 @@ DECISION:
 
 **Time Horizon**: 1-3 months, reassess at Q4 2026 earnings
 
+REFLECTION:
+The -12.2% loss with -7.2% alpha versus SPY over five days confirms the bearish directional call, though the window is too short to fully validate a 1-3 month thesis. This outcome undercuts the thesis most critically at its technical foundation: the weak November MACD reversal signal has now repeated with predictable failure, while the margin anomaly and insider selling remain unexplained and uncontradicted. Going forward, when a falsifiable technical precedent exists (like the November MACD setup that led to -30%), a second occurrence of the same pattern triggering the same buy signal should raise conviction in the bear case materially rather than offering it as independent evidence of reversal—the market has already tested and rejected that signal once.
+
 <!-- ENTRY_END -->
 
-[2026-12-07 | ONDS | Hold | pending]
+[2026-12-07 | ONDS | Hold | -8.1% | -3.2% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Hold
@@ -1388,9 +1421,12 @@ What would change this call: (1) A dilutive capital raise >$400M or guidance sho
 
 **Time Horizon**: Until Q4/FY2026 earnings (~February 2027), then reassess
 
+REFLECTION:
+The 5-day return of -8.1% with -3.2% alpha against SPY directionally confirms the bearish valuation pressure, though a single week is too short to judge whether the hold thesis—which hinges on a Feb 2027 earnings catalyst and backlog-conversion clarity—will ultimately prove correct. This window undercuts the Aggressive bull case's claim of capitulation reversal (declining volume on the bounce is a tells-tale sign of weakness) but doesn't yet validate the Conservative sell-at-any-price thesis either, since the backlog itself remains unimpaired and the company hasn't yet forced a dilutive raise that would trigger a decisively negative reassessment. The core lesson: when a thesis is explicitly conditioned on a known, dated catalyst (earnings print, capital event, cash-runway inflection), a week's price action that moves against you should prompt a check on whether the *preconditions* for that catalyst have shifted—here they haven't, so the hold stands, but future analyses in similar setups should track whether the catalyst date itself is approaching faster than expected or whether interim data (cash burn, backlog attrition, insider trading) has changed the probability distribution before the full quarter closes.
+
 <!-- ENTRY_END -->
 
-[2026-12-07 | KEEL | Sell | pending]
+[2026-12-07 | KEEL | Sell | +0.8% | +5.7% | 5d | resolved:2026-12-15]
 
 DECISION:
 **Rating**: Sell
@@ -1408,6 +1444,9 @@ What would change this call: a signed PPA/LOI with a named counterparty, positiv
 **Price Target**: 1.0
 
 **Time Horizon**: 4-10 weeks tactical, revisit at next earnings
+
+REFLECTION:
+The 5.7% alpha versus SPY over five trading days supports the directional bearish call, though the window is too short to validate a thesis predicated on balance-sheet deterioration and pipeline-to-PPA conversion risk playing out over weeks to quarters. The outperformance came despite a modest absolute gain of 0.8%, indicating KEEL underperformed the market, which aligns with the thesis that the stock lacks the catalyst strength needed to reverse its structural headwinds. The brief horizon undercuts the ability to judge whether the 60% prior drawdown has already priced in the fundamental deterioration or whether further capitulation awaits on negative earnings/margin trends. The critical lesson for similar analyses is to anchor sizing decisions not to conviction in directional call correctness—which short-term alpha alone cannot verify—but to the asymmetry of downside risk on a stop versus probable reversal magnitude, using that ratio to cap position size before entry, not after losses mount.
 
 <!-- ENTRY_END -->
 
