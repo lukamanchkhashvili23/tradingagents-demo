@@ -220,3 +220,16 @@ date,ticker,mode,rating,price,current_weight,target_weight,action,notional,qty,s
 2026-12-28,CRCL,paper,Hold,46.28,0.0,0.0,none,0.0,0.0,769.23,,0.469,6.0,no change
 2026-12-28,ONDS,paper,Underweight,4.94,0.0,0.0,none,0.0,0.0,769.23,,0.498,6.3,no change
 2026-12-28,KEEL,paper,Sell,1.51,0.0,0.0,none,0.0,0.0,769.23,,0.486,5.9,no change
+2026-12-29,AMZN,paper,Hold,274.04,0.7596,0.7596,none,0.0,0.0,799.99,,0.531,6.8,no change
+2026-12-29,UBER,paper,Hold,60.86,0.0,0.0,none,0.0,0.0,769.23,,0.492,5.8,no change
+2026-12-29,VST,paper,Underweight,147.99,0.7496,0.25,sell,383.63,2.5923,767.95,9cccd183-8af5-4d9f-9894-646d90dc4e6c,0.544,7.2,
+2026-12-29,AVGO,paper,Overweight,404.12,0.793,0.793,none,0.0,0.0,874.79,,0.435,5.3,no change
+2026-12-29,NBIS,paper,Underweight,93.86,0.0,0.0,none,0.0,0.0,769.23,,0.454,5.8,no change
+2026-12-29,APLD,paper,Underweight,11.91,0.0,0.0,none,0.0,0.0,769.23,,0.507,6.7,no change
+2026-12-29,HUT,paper,Underweight,57.48,0.0,0.0,none,0.0,0.0,769.23,,0.458,5.5,no change
+2026-12-29,MSTR,paper,Underweight,62.61,0.0,0.0,none,0.0,0.0,769.23,,0.505,6.6,no change
+2026-12-29,IREN,paper,Underweight,14.12,0.0,0.0,none,0.0,0.0,769.23,,0.48,5.9,no change
+2026-12-29,WULF,paper,Underweight,10.61,0.0,0.0,none,0.0,0.0,769.23,,0.492,5.8,no change
+2026-12-29,CRCL,paper,Hold,45.03,0.0,0.0,none,0.0,0.0,769.23,,0.415,5.1,no change
+2026-12-29,ONDS,paper,Underweight,4.98,0.0,0.0,none,0.0,0.0,769.23,,0.47,5.4,no change
+2026-12-29,KEEL,paper,Sell,1.45,0.0,0.0,none,0.0,0.0,769.23,,0.466,6.1,no change
